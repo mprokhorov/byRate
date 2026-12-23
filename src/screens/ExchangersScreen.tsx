@@ -165,8 +165,12 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
           ) : filtered.length === 0 ? (
             <div className="empty-state">Банки не найдены</div>
           ) : (
-            filtered.map((bank) => (
-              <article key={bank.id} className="bank-card">
+            filtered.map((bank, idx) => (
+              <article
+                key={bank.id}
+                className="bank-card stagger-card"
+                style={{ '--i': Math.min(idx, 10) } as React.CSSProperties}
+              >
                 <div className="bank-card-head">
                   <BankLogo
                     id={bank.id}

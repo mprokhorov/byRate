@@ -60,7 +60,7 @@ export function CryptoScreen({
         </div>
 
         <div className="card-stack">
-          {filtered.map((coin) => {
+          {filtered.map((coin, idx) => {
             const isFav = favoriteCrypto.includes(coin.symbol);
             const deltaClass =
               coin.change24h > 0
@@ -70,7 +70,11 @@ export function CryptoScreen({
                   : 'delta-flat';
             const dec = coin.price >= 100 ? 2 : coin.price >= 1 ? 3 : 4;
             return (
-              <div key={coin.id} className="rate-card crypto-card">
+              <div
+                key={coin.id}
+                className="rate-card crypto-card stagger-card"
+                style={{ '--i': Math.min(idx, 10) } as React.CSSProperties}
+              >
                 <div className="rate-card-left">
                   <span className="icon-halo">
                     {coin.image ? (

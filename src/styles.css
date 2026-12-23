@@ -118,6 +118,54 @@
   --orb-emerald: radial-gradient(circle, rgba(45, 212, 191, 0.30) 0%, rgba(52, 211, 153, 0.10) 50%, transparent 72%);
 }
 
+/* Motion Physics System — ported directly from trackBus 120Hz spring engine */
+:root {
+  --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-dismiss: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-snappy: linear(
+      0, 0.0559, 0.179, 0.3345, 0.4917, 0.6305, 0.7508, 0.8458, 0.915,
+      0.9651, 0.9978, 1.0166, 1.0264, 1.0294, 1.0283, 1.0248, 1.0203,
+      1.0158, 1.0115, 1.0078, 1.005, 1.0028, 1.0012, 1.0002, 1
+    );
+    --ease-spring-smooth: linear(
+      0, 0.0486, 0.1565, 0.2869, 0.4181, 0.5385, 0.6426, 0.7291, 0.7988,
+      0.8534, 0.8953, 0.9267, 0.9498, 0.9665, 0.9783, 0.9865, 0.9921,
+      0.9957, 0.9981, 0.9995, 1.0003, 1.0007, 1.0008, 1.0008, 1
+    );
+    --ease-spring-bounce: linear(
+      0, 0.0813, 0.2643, 0.493, 0.7148, 0.8957, 1.0304, 1.1123, 1.1479,
+      1.1497, 1.1287, 1.097, 1.0618, 1.0301, 1.0058, 0.9889, 0.9797,
+      0.9768, 0.9783, 0.9825, 0.9876, 0.9928, 0.9972, 1.0004, 1
+    );
+  }
+}
+
+/* Smooth cinematic cross-fade across all chrome during theme switches (trackBus standard) */
+:root.is-theme-switching .app-shell,
+:root.is-theme-switching .nav-sub-layer,
+:root.is-theme-switching .glass-top-chrome,
+:root.is-theme-switching .tabbar-glass,
+:root.is-theme-switching .rate-card,
+:root.is-theme-switching .bank-card,
+:root.is-theme-switching .glass-list-group,
+:root.is-theme-switching .glass-pill-btn,
+:root.is-theme-switching .glass-icon-btn,
+:root.is-theme-switching .sheet-panel {
+  transition:
+    background-color 0.34s var(--ease-fluid),
+    color 0.28s var(--ease-fluid),
+    border-color 0.34s var(--ease-fluid),
+    box-shadow 0.34s var(--ease-fluid) !important;
+}
+
 *,
 *::before,
 *::after {
@@ -125,9 +173,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Full-bleed edge-to-edge iOS PWA viewport (NEVER 100dvh, which leaves a 34px black bar above Home Indicator!) */
 html,
 body,
 #root {
+  position: fixed;
+  inset: 0;
   margin: 0;
   padding: 0;
   height: 100%;
@@ -137,6 +188,7 @@ body,
   color: var(--text);
   font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   user-select: none;
 }
 
@@ -156,13 +208,12 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: 100%;
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
   background: var(--bg);
   overflow: hidden;
-  transition: background-color 0.34s ease, color 0.28s ease;
 }
 
 .ambient-canvas {
@@ -244,7 +295,7 @@ button {
   overflow: hidden;
 }
 
-/* Smooth directional tab screen transitions */
+/* Smooth directional tab screen transitions (trackBus spring curves) */
 .screen-transition {
   flex: 1;
   min-height: 0;
@@ -254,21 +305,21 @@ button {
 }
 
 .screen-transition.dir-right {
-  animation: screenSlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: screenSlideFromRight 0.42s var(--ease-spring-smooth) both;
 }
 
 .screen-transition.dir-left {
-  animation: screenSlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: screenSlideFromLeft 0.42s var(--ease-spring-smooth) both;
 }
 
 .screen-transition.dir-none {
-  animation: screenFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: screenFadeIn 0.38s var(--ease-spring-smooth) both;
 }
 
 @keyframes screenSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(24px, 0, 0) scale(0.99);
+    transform: translate3d(20px, 0, 0) scale(0.992);
   }
   to {
     opacity: 1;
@@ -279,7 +330,7 @@ button {
 @keyframes screenSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0) scale(0.99);
+    transform: translate3d(-20px, 0, 0) scale(0.992);
   }
   to {
     opacity: 1;
@@ -290,15 +341,15 @@ button {
 @keyframes screenFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 8px, 0) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-/* Native iOS UINavigationController Push/Pop Stack */
+/* Native iOS UINavigationController Push/Pop Stack (trackBus spring physics) */
 .nav-stack {
   position: relative;
   flex: 1;
@@ -314,8 +365,8 @@ button {
   display: flex;
   flex-direction: column;
   will-change: transform, opacity;
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.46s var(--ease-spring-smooth),
+    opacity 0.36s var(--ease-fluid);
 }
 
 .nav-sub-layer {
@@ -331,7 +382,7 @@ button {
   transform: translate3d(100%, 0, 0);
   box-shadow: -18px 0 42px rgba(0, 0, 0, 0.42);
   will-change: transform;
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.46s var(--ease-spring-smooth);
   z-index: 4;
 }
 
@@ -357,9 +408,9 @@ button {
   grid-template-rows: 0fr;
   opacity: 0;
   transform: translate3d(0, -6px, 0);
-  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.24s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: grid-template-rows 0.42s var(--ease-spring-smooth),
+    opacity 0.26s var(--ease-fluid),
+    transform 0.42s var(--ease-spring-smooth);
 }
 
 .filter-collapse.is-open {
@@ -372,16 +423,16 @@ button {
   overflow: hidden;
 }
 
-/* Staggered card entrance */
+/* Staggered card entrance (trackBus listItemEnter: 20ms cadence + 0.42s spring-smooth) */
 .stagger-card {
-  animation: cardReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 32ms);
+  animation: cardReveal 0.42s var(--ease-spring-smooth) backwards;
+  animation-delay: calc(var(--i, 0) * 20ms);
 }
 
 @keyframes cardReveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.985);
+    transform: translate3d(0, 10px, 0) scale(0.988);
   }
   to {
     opacity: 1;
@@ -390,17 +441,17 @@ button {
 }
 
 .tab-content-fade {
-  animation: tabContentFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabContentFade 0.36s var(--ease-spring-smooth) both;
 }
 
 @keyframes tabContentFade {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 8px, 0) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -533,11 +584,12 @@ button {
 
 .country-pill.interactive {
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition: transform 0.42s var(--ease-spring-snappy);
 }
 
 .country-pill.interactive:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
+  transition: transform 0.09s var(--ease-press);
 }
 
 .pill-sub-dot {
@@ -561,11 +613,14 @@ button {
   font-weight: 600;
   cursor: pointer;
   box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+  transition:
+    transform 0.42s var(--ease-spring-snappy),
+    background-color 0.2s var(--ease-fluid);
 }
 
 .glass-pill-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
+  transition: transform 0.09s var(--ease-press);
 }
 
 .glass-pill-btn.primary {
@@ -590,11 +645,14 @@ button {
   color: var(--text);
   cursor: pointer;
   box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+  transition:
+    transform 0.42s var(--ease-spring-snappy),
+    background-color 0.2s var(--ease-fluid);
 }
 
 .glass-icon-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.9);
+  transition: transform 0.09s var(--ease-press);
 }
 
 .glass-icon-btn.is-active {
@@ -720,11 +778,15 @@ button {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  transition:
+    background-color 0.2s var(--ease-fluid),
+    color 0.2s var(--ease-fluid),
+    transform 0.4s var(--ease-spring-snappy);
 }
 
 .filter-chip:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
+  transition: transform 0.09s var(--ease-press);
 }
 
 .filter-chip.is-active {
@@ -792,15 +854,19 @@ button {
 .archive-rate-card.interactive,
 .menu-row-card {
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
+  transition:
+    transform 0.42s var(--ease-spring-snappy),
+    border-color 0.2s var(--ease-fluid),
+    background 0.2s var(--ease-fluid);
 }
 
 .rate-card.interactive:active,
 .archive-rate-card.interactive:active,
 .menu-row-card:active {
-  transform: scale(0.982);
+  transform: scale(0.976);
   background: var(--glass-card-hover);
   border-color: var(--glass-border-strong);
+  transition: transform 0.09s var(--ease-press), background 0.09s ease;
 }
 
 .rate-card-left {
@@ -1438,24 +1504,36 @@ button {
   border-radius: 999px;
   background: #FFFFFF;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.4s var(--ease-spring-snappy);
 }
 
 .ios-switch.is-on .ios-switch-thumb {
   transform: translateX(21px);
 }
 
-/* ==================== Floating iOS 26 Liquid Glass Tab Bar ==================== */
+/* ==================== Floating iOS 26 Liquid Glass Tab Bar (trackBus exact inset) ==================== */
+
+@keyframes dockReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
 
 .tabbar-dock {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--safe-bottom) + 12px);
-  width: calc(100% - 22px);
-  max-width: 498px;
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 16px));
+  max-width: 496px;
+  margin: 0 auto;
   z-index: 40;
   pointer-events: none;
+  animation: dockReveal 0.48s var(--ease-spring-smooth) backwards;
 }
 
 .tabbar-glass {
@@ -1474,7 +1552,7 @@ button {
     inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Smoothly gliding Liquid Glass active lens pill */
+/* Smoothly gliding Liquid Glass active lens pill (trackBus 120Hz snappy spring) */
 .tabbar-lens {
   position: absolute;
   top: 6px;
@@ -1490,7 +1568,7 @@ button {
   border: 1px solid rgba(255, 221, 45, 0.38);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(255, 221, 45, 0.18);
   will-change: transform;
-  transition: transform 0.38s cubic-bezier(0.28, 1.15, 0.36, 1);
+  transition: transform 0.48s var(--ease-spring-snappy);
   pointer-events: none;
   z-index: 0;
 }
@@ -1519,16 +1597,19 @@ button {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 0.24s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    color 0.22s var(--ease-fluid),
+    transform 0.42s var(--ease-spring-snappy);
 }
 
 .tabbar-item:active {
   transform: scale(0.9);
+  transition: transform 0.09s var(--ease-press);
 }
 
 .tabbar-icon {
   display: inline-flex;
-  transition: transform 0.32s cubic-bezier(0.28, 1.35, 0.36, 1);
+  transition: transform 0.46s var(--ease-spring-bounce);
 }
 
 .tabbar-item.is-active {
@@ -1536,7 +1617,7 @@ button {
 }
 
 .tabbar-item.is-active .tabbar-icon {
-  transform: translateY(-1px) scale(1.08);
+  transform: translateY(-1px) scale(1.1);
 }
 
 :root[data-theme='light'] .tabbar-item.is-active {
@@ -1550,7 +1631,7 @@ button {
   letter-spacing: -0.01em;
 }
 
-/* ==================== Frosted Liquid Glass Bottom Sheet ==================== */
+/* ==================== Frosted Liquid Glass Bottom Sheet (trackBus physics) ==================== */
 
 .sheet-backdrop {
   position: fixed;
@@ -1564,7 +1645,7 @@ button {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.3s var(--ease-fluid);
 }
 
 .sheet-backdrop.is-open {
@@ -1574,7 +1655,8 @@ button {
 .sheet-panel {
   width: 100%;
   max-width: 520px;
-  height: 83dvh;
+  height: 84%;
+  max-height: 84%;
   border-radius: 32px 32px 0 0;
   background: var(--sheet-bg);
   backdrop-filter: blur(44px) saturate(220%);
@@ -1583,14 +1665,16 @@ button {
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   display: flex;
   flex-direction: column;
-  padding: 0 16px calc(var(--safe-bottom) + 12px);
-  transform: translate3d(0, 102%, 0);
+  padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  transform-origin: center bottom;
+  transform: translate3d(0, 102%, 0) scale(0.976);
   will-change: transform;
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 0.28s var(--ease-dismiss);
 }
 
 .sheet-panel.is-open {
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.48s var(--ease-spring-smooth);
 }
 
 .sheet-panel.is-dragging {
@@ -1633,7 +1717,7 @@ button {
   letter-spacing: -0.02em;
 }
 
-/* Sliding spring SegmentedControl */
+/* Sliding spring SegmentedControl (trackBus snappy spring) */
 .segmented-control {
   position: relative;
   display: grid;
@@ -1657,7 +1741,7 @@ button {
   background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   box-shadow: 0 4px 14px rgba(255, 221, 45, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   will-change: transform;
-  transition: transform 0.34s cubic-bezier(0.3, 1.12, 0.36, 1);
+  transition: transform 0.44s var(--ease-spring-snappy);
   pointer-events: none;
   z-index: 0;
 }
@@ -1673,7 +1757,14 @@ button {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.22s ease;
+  transition:
+    color 0.22s var(--ease-fluid),
+    transform 0.36s var(--ease-spring-snappy);
+}
+
+.seg-btn:active {
+  transform: scale(0.96);
+  transition: transform 0.08s var(--ease-press);
 }
 
 .seg-btn.is-active {
@@ -1709,7 +1800,7 @@ button {
   border-bottom: 1px solid var(--divider);
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.16s ease;
+  transition: background-color 0.16s var(--ease-fluid);
 }
 
 .fav-row:active {
@@ -1744,7 +1835,9 @@ button {
 .fav-star {
   color: var(--text-muted);
   display: inline-flex;
-  transition: transform 0.26s cubic-bezier(0.28, 1.45, 0.36, 1), color 0.2s ease;
+  transition:
+    transform 0.44s var(--ease-spring-bounce),
+    color 0.2s var(--ease-fluid);
 }
 
 .fav-star.is-active {
@@ -1752,7 +1845,7 @@ button {
   transform: scale(1.16);
 }
 
-/* ==================== States & Shimmer Skeleton ==================== */
+/* ==================== States & GPU-Composited Shimmer Skeleton ==================== */
 
 .empty-state {
   padding: 28px 16px;
@@ -1768,24 +1861,33 @@ button {
 }
 
 .skeleton-line {
+  position: relative;
+  overflow: hidden;
   height: 14px;
   border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(168, 180, 204, 0.12) 25%,
-    rgba(255, 255, 255, 0.22) 50%,
-    rgba(168, 180, 204, 0.12) 75%
-  );
-  background-size: 220% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  background: rgba(168, 180, 204, 0.14);
 }
 
-@keyframes shimmer {
-  from {
-    background-position: 100% 0;
+.skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: skeletonGlide 1.35s var(--ease-fluid) infinite;
+}
+
+@keyframes skeletonGlide {
+  0% {
+    transform: translate3d(-100%, 0, 0);
   }
-  to {
-    background-position: -100% 0;
+  100% {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
@@ -1800,7 +1902,7 @@ button {
 .toast-pill {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 96px);
+  bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 64px));
   transform: translateX(-50%);
   padding: 10px 18px;
   border-radius: 999px;
@@ -1810,13 +1912,13 @@ button {
   font-weight: 700;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   z-index: 80;
-  animation: toastPop 0.34s cubic-bezier(0.28, 1.35, 0.36, 1) both;
+  animation: toastPop 0.44s var(--ease-spring-bounce) both;
 }
 
 @keyframes toastPop {
   from {
     opacity: 0;
-    transform: translate(-50%, 16px) scale(0.9);
+    transform: translate(-50%, 16px) scale(0.88);
   }
   to {
     opacity: 1;

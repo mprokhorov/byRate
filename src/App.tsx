@@ -60,22 +60,28 @@ export function App() {
 
   const [favSheetMode, setFavSheetMode] = useState<'home' | 'converter' | null>(null);
 
-  // Sync theme & iOS status bar color
+  // Sync theme & iOS status bar color with trackBus-style cinematic cross-fade
   useEffect(() => {
-    const applyTheme = () => {
+    const applyTheme = (animate: boolean) => {
+      const root = document.documentElement;
       const dark =
         settings.themeMode === 'dark' ||
         (settings.themeMode === 'system' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const nextTheme = dark ? 'dark' : 'light';
+      if (animate && root.dataset.theme && root.dataset.theme !== nextTheme) {
+        root.classList.add('is-theme-switching');
+        window.setTimeout(() => root.classList.remove('is-theme-switching'), 380);
+      }
+      root.dataset.theme = nextTheme;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#070910' : '#EBF0F8');
     };
-    applyTheme();
+    applyTheme(true);
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onChange = () => {
-      if (settings.themeMode === 'system') applyTheme();
+      if (settings.themeMode === 'system') applyTheme(true);
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
