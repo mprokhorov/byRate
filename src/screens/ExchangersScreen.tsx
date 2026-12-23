@@ -1,0 +1,211 @@
+import { useMemo, useState } from 'react';
+import type { BankRate } from '../types';
+import { formatNum } from '../utils/format';
+import { triggerHaptic } from '../utils/haptics';
+import { FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
+import { InAppScrollX, InAppScrollY } from '../components/InAppScroll';
+
+interface ExchangersScreenProps {
+  banks: BankRate[];
+  loading: boolean;
+}
+
+type SortKey = 'default' | 'usd-buy' | 'usd-sell' | 'eur-buy' | 'eur-sell' | 'rub-buy' | 'rub-sell';
+
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: 'default', label: 'По умолчанию' },
+  { key: 'usd-buy', label: 'Лучшая покупка USD' },
+  { key: 'usd-sell', label: 'Лучшая продажа USD' },
+  { key: 'eur-buy', label: 'Лучшая покупка EUR' },
+  { key: 'eur-sell', label: 'Лучшая продажа EUR' },
+  { key: 'rub-buy', label: 'Лучшая покупка RUB' },
+  { key: 'rub-sell', label: 'Лучшая продажа RUB' },
+];
+
+export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
+  const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortKey>('default');
+  const [showFilters, setShowFilters] = useState(false);
+
+  const best = useMemo(() => {
+    if (banks.length === 0) return null;
+    return {
+      usdBuy: Math.max(...banks.map((b) => b.usd.buy)),
+      usdSell: Math.min(...banks.map((b) => b.usd.sell)),
+      eurBuy: Math.max(...banks.map((b) => b.eur.buy)),
+      eurSell: Math.min(...banks.map((b) => b.eur.sell)),
+      rubBuy: Math.max(...banks.map((b) => b.rub.buy)),
+      rubSell: Math.min(...banks.map((b) => b.rub.sell)),
+    };
+  }, [banks]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? banks.filter((b) => b.name.toLowerCase().includes(q)) : [...banks];
+
+    switch (sortBy) {
+      case 'usd-buy':
+        return list.sort((a, b) => b.usd.buy - a.usd.buy);
+      case 'usd-sell':
+        return list.sort((a, b) => a.usd.sell - b.usd.sell);
+      case 'eur-buy':
+        return list.sort((a, b) => b.eur.buy - a.eur.buy);
+      case 'eur-sell':
+        return list.sort((a, b) => a.eur.sell - b.eur.sell);
+      case 'rub-buy':
+        return list.sort((a, b) => b.rub.buy - a.rub.buy);
+      case 'rub-sell':
+        return list.sort((a, b) => a.rub.sell - b.rub.sell);
+      default:
+        return list;
+    }
+  }, [banks, query, sortBy]);
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <div />
+          <button
+            type="button"
+            className={`glass-icon-btn ${showFilters || sortBy !== 'default' ? 'is-active' : ''}`}
+            onClick={() => {
+              triggerHaptic('selection');
+              setShowFilters((v) => !v);
+            }}
+            aria-label="Сортировка банков"
+          >
+            <FilterIcon size={19} />
+          </button>
+        </header>
+
+        <h1 className="page-title">Обменники</h1>
+
+        <div className="search-field">
+          <SearchIcon size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск банка"
+            aria-label="Поиск банка"
+          />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Очистить"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        {showFilters && (
+          <InAppScrollX className="chip-row-wrap" scrollerClassName="chip-row">
+            {SORT_OPTIONS.map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                className={`filter-chip ${sortBy === opt.key ? 'is-active' : ''}`}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setSortBy(opt.key);
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </InAppScrollX>
+        )}
+
+        <div className="card-stack">
+          {loading && banks.length === 0 ? (
+            <div className="rate-card skeleton-card">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="empty-state">Банки не найдены</div>
+          ) : (
+            filtered.map((bank) => (
+              <article key={bank.id} className="bank-card">
+                <div className="bank-card-head">
+                  <div className="bank-badge" style={{ background: bank.accent }}>
+                    {bank.short}
+                  </div>
+                  <div className="bank-head-text">
+                    <h3 className="bank-name">{bank.name}</h3>
+                    {bank.live && <span className="live-tag">Онлайн API</span>}
+                  </div>
+                </div>
+
+                <div className="bank-cols-head">
+                  <span>Покупка</span>
+                  <span>Продажа</span>
+                </div>
+
+                <div className="bank-rows">
+                  <div className="bank-row">
+                    <span
+                      className={`bank-val tabular-nums ${
+                        best && bank.usd.buy === best.usdBuy ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.usd.buy, 3)} Br
+                    </span>
+                    <FlagIcon code="USD" size={22} />
+                    <span
+                      className={`bank-val right tabular-nums ${
+                        best && bank.usd.sell === best.usdSell ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.usd.sell, 3)} Br
+                    </span>
+                  </div>
+
+                  <div className="bank-row">
+                    <span
+                      className={`bank-val tabular-nums ${
+                        best && bank.eur.buy === best.eurBuy ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.eur.buy, 3)} Br
+                    </span>
+                    <FlagIcon code="EUR" size={22} />
+                    <span
+                      className={`bank-val right tabular-nums ${
+                        best && bank.eur.sell === best.eurSell ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.eur.sell, 3)} Br
+                    </span>
+                  </div>
+
+                  <div className="bank-row">
+                    <span
+                      className={`bank-val tabular-nums ${
+                        best && bank.rub.buy === best.rubBuy ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.rub.buy, 4)} Br
+                    </span>
+                    <FlagIcon code="RUB" size={22} />
+                    <span
+                      className={`bank-val right tabular-nums ${
+                        best && bank.rub.sell === best.rubSell ? 'is-best' : ''
+                      }`}
+                    >
+                      {formatNum(bank.rub.sell, 4)} Br
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}

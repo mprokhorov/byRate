@@ -1,0 +1,120 @@
+import { useMemo, useState } from 'react';
+import type { CryptoCoin } from '../types';
+import { formatDateTime, formatDelta, formatNum } from '../utils/format';
+import { triggerHaptic } from '../utils/haptics';
+import { SearchIcon, StarIcon } from '../components/Icons';
+import { InAppScrollY } from '../components/InAppScroll';
+
+interface CryptoScreenProps {
+  coins: CryptoCoin[];
+  updatedAt: string | null;
+  favoriteCrypto: string[];
+  onToggleFavorite: (symbol: string) => void;
+}
+
+export function CryptoScreen({
+  coins,
+  updatedAt,
+  favoriteCrypto,
+  onToggleFavorite,
+}: CryptoScreenProps) {
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return coins;
+    return coins.filter(
+      (c) => c.symbol.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
+    );
+  }, [coins, query]);
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <span className="muted-caption">Обновлено: {formatDateTime(updatedAt)}</span>
+        </header>
+
+        <h1 className="page-title">Криптовалюта</h1>
+
+        <div className="search-field">
+          <SearchIcon size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск монеты (BTC, ETH, TON...)"
+            aria-label="Поиск криптовалюты"
+          />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Очистить"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        <div className="card-stack">
+          {filtered.map((coin) => {
+            const isFav = favoriteCrypto.includes(coin.symbol);
+            const deltaClass =
+              coin.change24h > 0
+                ? 'delta-up'
+                : coin.change24h < 0
+                  ? 'delta-down'
+                  : 'delta-flat';
+            const dec = coin.price >= 100 ? 2 : coin.price >= 1 ? 3 : 4;
+            return (
+              <div key={coin.id} className="rate-card crypto-card">
+                <div className="rate-card-left">
+                  {coin.image ? (
+                    <img
+                      src={coin.image}
+                      alt={coin.symbol}
+                      className="coin-avatar"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
+                  )}
+                  <div className="rate-card-meta">
+                    <span className="rate-code">{coin.symbol}</span>
+                    <span className="rate-subname">{coin.name}</span>
+                  </div>
+                </div>
+
+                <div className="crypto-right-wrap">
+                  <div className="rate-card-right">
+                    <span className="rate-value tabular-nums">
+                      {formatNum(coin.price, dec)} $
+                    </span>
+                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      {formatDelta(coin.change24h, '$', dec)} (
+                      {coin.changePct24h > 0 ? '+' : ''}
+                      {formatNum(coin.changePct24h, 2)}%)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className={`star-icon-btn ${isFav ? 'is-active' : ''}`}
+                    onClick={() => {
+                      triggerHaptic('selection');
+                      onToggleFavorite(coin.symbol);
+                    }}
+                    aria-label={isFav ? 'Убрать с главной' : 'Добавить на главную'}
+                  >
+                    <StarIcon size={18} filled={isFav} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}

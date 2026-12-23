@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0D0E12" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="byRate" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('byrate_settings_v1');
+          var mode = raw ? JSON.parse(raw).themeMode : 'dark';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0D0E12' : '#F4F5F7');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+    <meta
+      name="description"
+      content="byRate: курсы валют НБРБ, обменники банков Беларуси, криптовалюты, конвертер, ресурсы, акции и архив курсов в стиле Liquid Glass."
+    />
+    <link rel="manifest" href="./manifest.webmanifest?v=1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <title>byRate | Курсы валют Беларуси</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

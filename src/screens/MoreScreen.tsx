@@ -1,0 +1,980 @@
+import { useEffect, useMemo, useState } from 'react';
+import type {
+  AppSettings,
+  ChartPoint,
+  MarketItem,
+  MoreSubpage,
+  NbrbRate,
+  ThemeMode,
+} from '../types';
+import { fetchMarkets, fetchNbrbDynamics, fetchNbrbRates } from '../utils/api';
+import { cacheClearAll } from '../utils/cache';
+import {
+  formatDateTime,
+  formatDelta,
+  formatNum,
+  formatShortDate,
+  getCurrencyDisplayName,
+  getCurrencySymbol,
+  getTodayIsoMinsk,
+} from '../utils/format';
+import { triggerHaptic } from '../utils/haptics';
+import {
+  ArchiveIcon,
+  BackIcon,
+  ChartLineIcon,
+  ChevronRightIcon,
+  FlagIcon,
+  RatesListIcon,
+  ResourcesIcon,
+  SearchIcon,
+  SettingsIcon,
+  StocksIcon,
+} from '../components/Icons';
+import { InAppScrollX, InAppScrollY } from '../components/InAppScroll';
+
+interface MoreScreenProps {
+  subpage: MoreSubpage;
+  onNavigate: (page: MoreSubpage) => void;
+  rates: NbrbRate[];
+  chartCurrency: string;
+  onChangeChartCurrency: (code: string) => void;
+  settings: AppSettings;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onOpenFavorites: () => void;
+  lastUpdatedAt: string | null;
+}
+
+const CHART_CURRENCIES = ['USD', 'EUR', 'RUB', 'CNY', 'PLN', 'GBP'];
+const CHART_PERIODS = [
+  { days: 7, label: '7Д' },
+  { days: 30, label: '1М' },
+  { days: 90, label: '3М' },
+  { days: 365, label: '1Г' },
+];
+
+export function MoreScreen({
+  subpage,
+  onNavigate,
+  rates,
+  chartCurrency,
+  onChangeChartCurrency,
+  settings,
+  onUpdateSettings,
+  onOpenFavorites,
+  lastUpdatedAt,
+}: MoreScreenProps) {
+  if (subpage === 'all-rates') {
+    return (
+      <AllRatesView
+        rates={rates}
+        onBack={() => onNavigate(null)}
+        onSelectCurrency={(code) => {
+          onChangeChartCurrency(code);
+          onNavigate('chart');
+        }}
+      />
+    );
+  }
+
+  if (subpage === 'chart') {
+    return (
+      <ChartView
+        rates={rates}
+        selectedCode={chartCurrency}
+        onSelectCode={onChangeChartCurrency}
+        onBack={() => onNavigate(null)}
+      />
+    );
+  }
+
+  if (subpage === 'commodities') {
+    return <CommoditiesView rates={rates} onBack={() => onNavigate(null)} />;
+  }
+
+  if (subpage === 'archive') {
+    return <ArchiveView onBack={() => onNavigate(null)} />;
+  }
+
+  if (subpage === 'stocks') {
+    return <StocksView onBack={() => onNavigate(null)} />;
+  }
+
+  if (subpage === 'settings') {
+    return (
+      <SettingsView
+        settings={settings}
+        onUpdateSettings={onUpdateSettings}
+        onOpenFavorites={onOpenFavorites}
+        lastUpdatedAt={lastUpdatedAt}
+        onBack={() => onNavigate(null)}
+      />
+    );
+  }
+
+  const menuItems: { id: MoreSubpage; label: string; icon: React.ReactNode }[] = [
+    { id: 'all-rates', label: 'Все курсы валют', icon: <RatesListIcon size={22} /> },
+    { id: 'chart', label: 'График торгов', icon: <ChartLineIcon size={22} /> },
+    { id: 'commodities', label: 'Ресурсы', icon: <ResourcesIcon size={22} /> },
+    { id: 'archive', label: 'Архив валют', icon: <ArchiveIcon size={22} /> },
+    { id: 'stocks', label: 'Акции', icon: <StocksIcon size={22} /> },
+    { id: 'settings', label: 'Настройки', icon: <SettingsIcon size={22} /> },
+  ];
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <div className="top-bar-spacer" />
+        <h1 className="page-title">Другое</h1>
+
+        <div className="card-stack">
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="menu-row-card"
+              onClick={() => {
+                triggerHaptic('selection');
+                onNavigate(item.id);
+              }}
+            >
+              <span className="menu-row-icon">{item.icon}</span>
+              <span className="menu-row-label">{item.label}</span>
+              <span className="menu-row-chevron">
+                <ChevronRightIcon size={18} />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 1: Все курсы валют ==================== */
+function AllRatesView({
+  rates,
+  onBack,
+  onSelectCurrency,
+}: {
+  rates: NbrbRate[];
+  onBack: () => void;
+  onSelectCurrency: (code: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+
+  const sorted = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...rates]
+      .sort((a, b) => a.code.localeCompare(b.code))
+      .filter((r) => {
+        if (!q) return true;
+        return (
+          r.code.toLowerCase().includes(q) ||
+          getCurrencyDisplayName(r.code, r.name).toLowerCase().includes(q)
+        );
+      });
+  }, [rates, query]);
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+        </header>
+
+        <h1 className="page-title">Курсы валют</h1>
+
+        <div className="search-field">
+          <SearchIcon size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск валюты..."
+            aria-label="Поиск валюты"
+          />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Очистить"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        <div className="card-stack">
+          {sorted.map((r) => {
+            const deltaClass =
+              r.diff > 0 ? 'delta-up' : r.diff < 0 ? 'delta-down' : 'delta-flat';
+            return (
+              <button
+                key={r.code}
+                type="button"
+                className="archive-rate-card interactive"
+                onClick={() => {
+                  triggerHaptic('selection');
+                  onSelectCurrency(r.code);
+                }}
+              >
+                <div className="archive-card-top">
+                  <span className="archive-name">{getCurrencyDisplayName(r.code, r.name)}</span>
+                  <span className="rate-date">{formatShortDate(r.date)}</span>
+                </div>
+                <div className="archive-card-bottom">
+                  <div className="rate-card-left">
+                    <FlagIcon code={r.code} size={40} />
+                    <span className="rate-code">{r.code}</span>
+                  </div>
+                  <div className="rate-card-right">
+                    <span className="rate-value tabular-nums">
+                      {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
+                    </span>
+                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      {formatDelta(r.diff, 'Br', 4)}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 2: График торгов ==================== */
+function ChartView({
+  rates,
+  selectedCode,
+  onSelectCode,
+  onBack,
+}: {
+  rates: NbrbRate[];
+  selectedCode: string;
+  onSelectCode: (code: string) => void;
+  onBack: () => void;
+}) {
+  const [days, setDays] = useState(30);
+  const [points, setPoints] = useState<ChartPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const curRate = useMemo(
+    () => rates.find((r) => r.code === selectedCode) || rates.find((r) => r.code === 'USD'),
+    [rates, selectedCode]
+  );
+
+  useEffect(() => {
+    if (!curRate) return;
+    let cancelled = false;
+    setLoading(true);
+    setActiveIndex(null);
+    fetchNbrbDynamics(curRate.id, days)
+      .then((res) => {
+        if (!cancelled) setPoints(res.points || []);
+      })
+      .catch(() => {
+        if (!cancelled) setPoints([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [curRate, days]);
+
+  const stats = useMemo(() => {
+    if (points.length === 0) return null;
+    const vals = points.map((p) => p.rate);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const first = vals[0];
+    const last = vals[vals.length - 1];
+    const diff = last - first;
+    const pct = first > 0 ? (diff / first) * 100 : 0;
+    return { min, max, first, last, diff, pct };
+  }, [points]);
+
+  const activePoint =
+    activeIndex !== null && points[activeIndex]
+      ? points[activeIndex]
+      : points[points.length - 1] || null;
+
+  // Build SVG polyline path
+  const svgW = 320;
+  const svgH = 170;
+  const padY = 16;
+
+  const { linePath, areaPath, activeCoords } = useMemo(() => {
+    if (points.length < 2 || !stats) {
+      return { linePath: '', areaPath: '', activeCoords: null };
+    }
+    const span = Math.max(stats.max - stats.min, 0.0001);
+    const coords = points.map((p, idx) => {
+      const x = (idx / (points.length - 1)) * svgW;
+      const y = svgH - padY - ((p.rate - stats.min) / span) * (svgH - padY * 2);
+      return { x, y };
+    });
+    const line = coords
+      .map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+      .join(' ');
+    const area = `${line} L${svgW},${svgH} L0,${svgH} Z`;
+    const idx = activeIndex !== null ? activeIndex : coords.length - 1;
+    return { linePath: line, areaPath: area, activeCoords: coords[idx] || null };
+  }, [points, stats, activeIndex]);
+
+  const handlePointer = (clientX: number, rect: DOMRect) => {
+    if (points.length < 2) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const idx = Math.round(ratio * (points.length - 1));
+    if (idx !== activeIndex) {
+      setActiveIndex(idx);
+    }
+  };
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+          <span className="section-badge">НБРБ / БВФБ</span>
+        </header>
+
+        <h1 className="page-title">График торгов</h1>
+
+        <InAppScrollX className="chip-row-wrap" scrollerClassName="chip-row">
+          {CHART_CURRENCIES.map((code) => (
+            <button
+              key={code}
+              type="button"
+              className={`filter-chip ${selectedCode === code ? 'is-active' : ''}`}
+              onClick={() => {
+                triggerHaptic('selection');
+                onSelectCode(code);
+              }}
+            >
+              {code}
+            </button>
+          ))}
+        </InAppScrollX>
+
+        <div className="chart-card">
+          <div className="chart-card-head">
+            <div className="rate-card-left">
+              <FlagIcon code={selectedCode} size={36} />
+              <div>
+                <div className="rate-code">
+                  {curRate?.scale || 1} {selectedCode}
+                </div>
+                <div className="rate-subname">
+                  {activePoint ? formatShortDate(activePoint.date) : '—'}
+                </div>
+              </div>
+            </div>
+            <div className="rate-card-right">
+              <div className="chart-big-price tabular-nums">
+                {activePoint ? `${formatNum(activePoint.rate, 4)} Br` : '—'}
+              </div>
+              {stats && (
+                <div
+                  className={`rate-delta tabular-nums ${
+                    stats.diff > 0 ? 'delta-up' : stats.diff < 0 ? 'delta-down' : 'delta-flat'
+                  }`}
+                >
+                  {formatDelta(stats.diff, 'Br', 4)} ({stats.pct > 0 ? '+' : ''}
+                  {formatNum(stats.pct, 2)}%)
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="chart-canvas-wrap"
+            onPointerDown={(e) => handlePointer(e.clientX, e.currentTarget.getBoundingClientRect())}
+            onPointerMove={(e) => {
+              if (e.buttons === 1 || e.pointerType === 'touch') {
+                handlePointer(e.clientX, e.currentTarget.getBoundingClientRect());
+              }
+            }}
+            onPointerLeave={() => setActiveIndex(null)}
+          >
+            {loading ? (
+              <div className="chart-loading">Загрузка графика...</div>
+            ) : points.length < 2 ? (
+              <div className="chart-loading">Нет данных за период</div>
+            ) : (
+              <svg viewBox={`0 0 ${svgW} ${svgH}`} className="chart-svg" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="byrateArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FFDD2D" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#FFDD2D" stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <path d={areaPath} fill="url(#byrateArea)" />
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="#FFDD2D"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {activeCoords && (
+                  <>
+                    <line
+                      x1={activeCoords.x}
+                      y1={0}
+                      x2={activeCoords.x}
+                      y2={svgH}
+                      stroke="rgba(255,221,45,0.35)"
+                      strokeDasharray="3 3"
+                    />
+                    <circle
+                      cx={activeCoords.x}
+                      cy={activeCoords.y}
+                      r="5"
+                      fill="#FFDD2D"
+                      stroke="#0D0E12"
+                      strokeWidth="2"
+                    />
+                  </>
+                )}
+              </svg>
+            )}
+          </div>
+
+          <div className="segmented-control chart-periods">
+            {CHART_PERIODS.map((p) => (
+              <button
+                key={p.days}
+                type="button"
+                className={`seg-btn ${days === p.days ? 'is-active' : ''}`}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setDays(p.days);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {stats && (
+          <div className="stats-grid">
+            <div className="stat-tile">
+              <span className="stat-label">Минимум</span>
+              <span className="stat-val tabular-nums">{formatNum(stats.min, 4)} Br</span>
+            </div>
+            <div className="stat-tile">
+              <span className="stat-label">Максимум</span>
+              <span className="stat-val tabular-nums">{formatNum(stats.max, 4)} Br</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 3: Ресурсы ==================== */
+function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => void }) {
+  const [items, setItems] = useState<MarketItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [quoteCurrency, setQuoteCurrency] = useState<'USD' | 'BYN' | 'EUR'>('USD');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMarkets('commodities')
+      .then((res) => {
+        if (!cancelled) setItems(res.items || []);
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const factor = useMemo(() => {
+    if (quoteCurrency === 'USD') return 1;
+    const usd = rates.find((r) => r.code === 'USD');
+    const eur = rates.find((r) => r.code === 'EUR');
+    const usdInByn = usd ? usd.rate / (usd.scale || 1) : 3.015;
+    if (quoteCurrency === 'BYN') return usdInByn;
+    const eurInByn = eur ? eur.rate / (eur.scale || 1) : 3.222;
+    return usdInByn / eurInByn;
+  }, [quoteCurrency, rates]);
+
+  const symbol = quoteCurrency === 'BYN' ? 'Br' : quoteCurrency === 'EUR' ? '€' : '$';
+
+  const cycleCurrency = () => {
+    triggerHaptic('selection');
+    setQuoteCurrency((c) => (c === 'USD' ? 'BYN' : c === 'BYN' ? 'EUR' : 'USD'));
+  };
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+          <button
+            type="button"
+            className="country-pill interactive"
+            onClick={cycleCurrency}
+            title="Переключить валюту отображения"
+          >
+            <FlagIcon code={quoteCurrency} size={26} />
+            <span>{quoteCurrency}</span>
+          </button>
+        </header>
+
+        <h1 className="page-title">Ресурсы</h1>
+
+        <div className="card-stack">
+          {loading && items.length === 0 ? (
+            <div className="rate-card skeleton-card">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+          ) : (
+            items.map((item) => {
+              const price = item.price * factor;
+              const diff = item.diff * factor;
+              const deltaClass =
+                diff > 0 ? 'delta-up' : diff < 0 ? 'delta-down' : 'delta-flat';
+              return (
+                <div key={item.symbol} className="rate-card">
+                  <div className="rate-card-left">
+                    <div
+                      className="commodity-badge"
+                      style={{ background: item.accent }}
+                      aria-hidden="true"
+                    >
+                      {item.code?.slice(0, 3) || item.name.slice(0, 2)}
+                    </div>
+                    <div className="rate-card-meta">
+                      <span className="rate-code">{item.name}</span>
+                      <span className="rate-subname">{item.ruName || item.unit}</span>
+                    </div>
+                  </div>
+                  <div className="rate-card-right">
+                    <span className="rate-value tabular-nums">
+                      {formatNum(price, 2)} {symbol}
+                    </span>
+                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      {formatDelta(diff, symbol, 2)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 4: Архив валют ==================== */
+function ArchiveView({ onBack }: { onBack: () => void }) {
+  const today = getTodayIsoMinsk();
+  const [date, setDate] = useState(today);
+  const [archiveRates, setArchiveRates] = useState<NbrbRate[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchNbrbRates(date)
+      .then((res) => {
+        if (!cancelled) setArchiveRates(res.rates || []);
+      })
+      .catch(() => {
+        if (!cancelled) setArchiveRates([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [date]);
+
+  const sorted = useMemo(
+    () => [...archiveRates].sort((a, b) => a.code.localeCompare(b.code)),
+    [archiveRates]
+  );
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+          <label className="glass-pill-btn date-pill-label">
+            <span>{formatShortDate(date)}</span>
+            <input
+              type="date"
+              value={date}
+              max={today}
+              min="2016-07-01"
+              onChange={(e) => {
+                if (e.target.value) {
+                  triggerHaptic('selection');
+                  setDate(e.target.value);
+                }
+              }}
+              className="hidden-date-input"
+              aria-label="Выбрать дату архива"
+            />
+          </label>
+        </header>
+
+        <h1 className="page-title">Архив валют</h1>
+
+        <div className="card-stack">
+          {loading ? (
+            <div className="rate-card skeleton-card">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+          ) : (
+            sorted.map((r) => {
+              const deltaClass =
+                r.diff > 0 ? 'delta-up' : r.diff < 0 ? 'delta-down' : 'delta-flat';
+              return (
+                <div key={r.code} className="archive-rate-card">
+                  <div className="archive-card-top">
+                    <span className="archive-name">
+                      {getCurrencyDisplayName(r.code, r.name)}
+                    </span>
+                    <span className="rate-date">{formatShortDate(r.date)}</span>
+                  </div>
+                  <div className="archive-card-bottom">
+                    <div className="rate-card-left">
+                      <FlagIcon code={r.code} size={40} />
+                      <span className="rate-code">{r.code}</span>
+                    </div>
+                    <div className="rate-card-right">
+                      <span className="rate-value tabular-nums">
+                        {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
+                      </span>
+                      <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                        {formatDelta(r.diff, 'Br', 4)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 5: Акции ==================== */
+function StocksView({ onBack }: { onBack: () => void }) {
+  const [items, setItems] = useState<MarketItem[]>([]);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMarkets('stocks')
+      .then((res) => {
+        if (!cancelled) setItems(res.items || []);
+      })
+      .catch(() => {
+        if (!cancelled) setItems([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (i) => i.symbol.toLowerCase().includes(q) || i.name.toLowerCase().includes(q)
+    );
+  }, [items, query]);
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+        </header>
+
+        <h1 className="page-title">Акции</h1>
+
+        <div className="search-field">
+          <SearchIcon size={17} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Тикер или компания (AAPL, NVDA...)"
+            aria-label="Поиск акций"
+          />
+          {query && (
+            <button
+              type="button"
+              className="search-clear"
+              onClick={() => setQuery('')}
+              aria-label="Очистить"
+            >
+              ×
+            </button>
+          )}
+        </div>
+
+        <div className="card-stack">
+          {loading && items.length === 0 ? (
+            <div className="rate-card skeleton-card">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line short" />
+            </div>
+          ) : (
+            filtered.map((stock) => {
+              const deltaClass =
+                stock.diff > 0 ? 'delta-up' : stock.diff < 0 ? 'delta-down' : 'delta-flat';
+              return (
+                <div key={stock.symbol} className="rate-card">
+                  <div className="rate-card-left">
+                    <div
+                      className="stock-badge"
+                      style={{ background: stock.accent }}
+                      aria-hidden="true"
+                    >
+                      {stock.symbol.slice(0, 4)}
+                    </div>
+                    <div className="rate-card-meta">
+                      <span className="rate-code">{stock.symbol}</span>
+                      <span className="rate-subname">{stock.name}</span>
+                    </div>
+                  </div>
+                  <div className="rate-card-right">
+                    <span className="rate-value tabular-nums">
+                      {formatNum(stock.price, 2)} $
+                    </span>
+                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      {formatDelta(stock.diff, '$', 2)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </InAppScrollY>
+  );
+}
+
+/* ==================== Subview 6: Настройки ==================== */
+function SettingsView({
+  settings,
+  onUpdateSettings,
+  onOpenFavorites,
+  lastUpdatedAt,
+  onBack,
+}: {
+  settings: AppSettings;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onOpenFavorites: () => void;
+  lastUpdatedAt: string | null;
+  onBack: () => void;
+}) {
+  const [cacheNotice, setCacheNotice] = useState<string | null>(null);
+
+  const themes: { id: ThemeMode; label: string }[] = [
+    { id: 'dark', label: 'Тёмная' },
+    { id: 'light', label: 'Светлая' },
+    { id: 'system', label: 'Авто' },
+  ];
+
+  return (
+    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
+      <div className="screen-content">
+        <header className="top-bar">
+          <button
+            type="button"
+            className="glass-icon-btn"
+            onClick={() => {
+              triggerHaptic('light');
+              onBack();
+            }}
+            aria-label="Назад"
+          >
+            <BackIcon size={20} />
+          </button>
+        </header>
+
+        <h1 className="page-title">Настройки</h1>
+
+        <div className="settings-section-title">Основные</div>
+        <div className="glass-list-group">
+          <div className="settings-row">
+            <div>
+              <div className="settings-label">Страна</div>
+              <div className="settings-value">Беларусь (НБРБ)</div>
+            </div>
+            <FlagIcon code="BYN" size={26} />
+          </div>
+
+          <button
+            type="button"
+            className="settings-row interactive"
+            onClick={() => {
+              triggerHaptic('selection');
+              onOpenFavorites();
+            }}
+          >
+            <div>
+              <div className="settings-label">Избранное</div>
+              <div className="settings-value">Изменение избранных валют</div>
+            </div>
+            <ChevronRightIcon size={18} />
+          </button>
+
+          <div className="settings-row column">
+            <div className="settings-label">Оформление</div>
+            <div className="segmented-control compact">
+              {themes.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`seg-btn ${settings.themeMode === t.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    onUpdateSettings({ themeMode: t.id });
+                  }}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-row">
+            <div>
+              <div className="settings-label">Тактильный отклик</div>
+              <div className="settings-value">Taptic Engine на iPhone</div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.hapticsEnabled}
+              className={`ios-switch ${settings.hapticsEnabled ? 'is-on' : ''}`}
+              onClick={() => {
+                triggerHaptic('light');
+                onUpdateSettings({ hapticsEnabled: !settings.hapticsEnabled });
+              }}
+            >
+              <span className="ios-switch-thumb" />
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-section-title">Офлайн и данные</div>
+        <div className="glass-list-group">
+          <div className="settings-row">
+            <div>
+              <div className="settings-label">Последнее обновление курсов</div>
+              <div className="settings-value tabular-nums">{formatDateTime(lastUpdatedAt)}</div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="settings-row interactive"
+            onClick={async () => {
+              triggerHaptic('medium');
+              await cacheClearAll();
+              setCacheNotice('Кэш очищен');
+              window.setTimeout(() => setCacheNotice(null), 1800);
+            }}
+          >
+            <div className="settings-value danger">Очистить локальный кэш</div>
+          </button>
+
+          <div className="settings-row">
+            <div>
+              <div className="settings-label">О приложении</div>
+              <div className="settings-value">byRate · PWA для Беларуси · Без рекламы</div>
+            </div>
+          </div>
+        </div>
+
+        {cacheNotice && <div className="toast-pill">{cacheNotice}</div>}
+      </div>
+    </InAppScrollY>
+  );
+}
