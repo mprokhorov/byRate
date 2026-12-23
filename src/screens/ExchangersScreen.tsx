@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { BankRate } from '../types';
 import { formatNum } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
-import { FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
+import { BankLogo, FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
 
 interface ExchangersScreenProps {
   banks: BankRate[];
@@ -166,13 +166,14 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
             filtered.map((bank) => (
               <article key={bank.id} className="bank-card">
                 <div className="bank-card-head">
-                  <div className="bank-badge" style={{ background: bank.accent }}>
-                    {bank.short}
-                  </div>
-                  <div className="bank-head-text">
-                    <h3 className="bank-name">{bank.name}</h3>
-                    {bank.live && <span className="live-tag">Онлайн API</span>}
-                  </div>
+                  <BankLogo
+                    id={bank.id}
+                    name={bank.name}
+                    short={bank.short}
+                    accent={bank.accent}
+                    size={38}
+                  />
+                  <h3 className="bank-name">{bank.name}</h3>
                 </div>
 
                 <div className="bank-cols-head">

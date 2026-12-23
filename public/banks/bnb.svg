@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bnb-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9F38" />
+      <stop offset="100%" stop-color="#F26722" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#bnb-bg)" />
+  <path
+    d="M42 46 H86 C103 46 114 54 114 67 C114 75 109 81 101 84 C112 87 118 94 118 104 C118 118 106 126 88 126 H42 Z M61 62 V78 H83 C91 78 95 75 95 70 C95 65 91 62 83 62 Z M61 93 V110 H86 C94 110 99 107 99 101.5 C99 96 94 93 86 93 Z"
+    fill="#FFFFFF"
+  />
+</svg>
