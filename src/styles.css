@@ -173,16 +173,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Full-bleed edge-to-edge iOS PWA viewport (NEVER 100dvh, which leaves a 34px black bar above Home Indicator!) */
+/* Full-bleed iOS PWA viewport fix (WebKit bug #254868):
+   - Never set position: fixed on html/body (prevents WebKit from growing past the 59pt status-bar shortfall).
+   - Browser tabs use 100dvh; installed Home Screen PWAs MUST use 100vh so iOS expands to the full physical screen! */
 html,
-body,
-#root {
-  position: fixed;
-  inset: 0;
+body {
   margin: 0;
   padding: 0;
-  height: 100%;
   width: 100%;
+  height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
@@ -190,6 +190,24 @@ body,
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
 }
 
 input,

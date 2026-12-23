@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'byrate-shell-v5';
+const SHELL_CACHE = 'byrate-shell-v6';
 const API_CACHE = 'byrate-api-v1';
 
 const SHELL_ASSETS = [
