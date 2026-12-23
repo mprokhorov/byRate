@@ -93,7 +93,7 @@ export function HomeScreen({
                 <div className="skeleton-line short" />
               </div>
             ) : (
-              visibleRates.map((r) => {
+              visibleRates.map((r, idx) => {
                 const unitRate = r.rate / (r.scale || 1);
                 const unitDiff = r.diff / (r.scale || 1);
                 const deltaClass =
@@ -102,7 +102,8 @@ export function HomeScreen({
                   <button
                     key={r.code}
                     type="button"
-                    className="rate-card interactive"
+                    className="rate-card interactive stagger-card"
+                    style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
                     onClick={() => {
                       triggerHaptic('selection');
                       onSelectCurrencyChart(r.code);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppSettings,
   ChartPoint,
@@ -31,6 +31,7 @@ import {
   SettingsIcon,
   StocksIcon,
 } from '../components/Icons';
+import { SegmentedControl } from '../components/SegmentedControl';
 
 interface MoreScreenProps {
   subpage: MoreSubpage;
@@ -46,10 +47,10 @@ interface MoreScreenProps {
 
 const CHART_CURRENCIES = ['USD', 'EUR', 'RUB', 'CNY', 'PLN', 'GBP'];
 const CHART_PERIODS = [
-  { days: 7, label: '7Д' },
-  { days: 30, label: '1М' },
-  { days: 90, label: '3М' },
-  { days: 365, label: '1Г' },
+  { value: 7, label: '7Д' },
+  { value: 30, label: '1М' },
+  { value: 90, label: '3М' },
+  { value: 365, label: '1Г' },
 ];
 
 export function MoreScreen({
@@ -63,53 +64,80 @@ export function MoreScreen({
   onOpenFavorites,
   lastUpdatedAt,
 }: MoreScreenProps) {
-  if (subpage === 'all-rates') {
-    return (
-      <AllRatesView
-        rates={rates}
-        onBack={() => onNavigate(null)}
-        onSelectCurrency={(code) => {
-          onChangeChartCurrency(code);
-          onNavigate('chart');
-        }}
-      />
-    );
-  }
+  // Keep previous subpage mounted during iOS pop slide-out animation
+  const [renderedSubpage, setRenderedSubpage] = useState<MoreSubpage>(subpage);
+  const [subVisible, setSubVisible] = useState<boolean>(subpage !== null);
 
-  if (subpage === 'chart') {
-    return (
-      <ChartView
-        rates={rates}
-        selectedCode={chartCurrency}
-        onSelectCode={onChangeChartCurrency}
-        onBack={() => onNavigate(null)}
-      />
-    );
-  }
+  // Interactive edge-swipe back gesture (1:1 finger tracking like iOS UINavigationController)
+  const [edgeSwipeX, setEdgeSwipeX] = useState(0);
+  const [edgeSwiping, setEdgeSwiping] = useState(false);
+  const edgeStart = useRef<{ x: number; y: number; t: number } | null>(null);
 
-  if (subpage === 'commodities') {
-    return <CommoditiesView rates={rates} onBack={() => onNavigate(null)} />;
-  }
+  useEffect(() => {
+    if (subpage !== null) {
+      setRenderedSubpage(subpage);
+      setEdgeSwipeX(0);
+      setEdgeSwiping(false);
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => setSubVisible(true));
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+    setSubVisible(false);
+    const timer = window.setTimeout(() => {
+      setRenderedSubpage(null);
+      setEdgeSwipeX(0);
+    }, 360);
+    return () => window.clearTimeout(timer);
+  }, [subpage]);
 
-  if (subpage === 'archive') {
-    return <ArchiveView onBack={() => onNavigate(null)} />;
-  }
+  const handleEdgeTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    if (!t || t.clientX > 32) return;
+    edgeStart.current = { x: t.clientX, y: t.clientY, t: performance.now() };
+  };
 
-  if (subpage === 'stocks') {
-    return <StocksView onBack={() => onNavigate(null)} />;
-  }
+  const handleEdgeTouchMove = (e: React.TouchEvent) => {
+    const start = edgeStart.current;
+    const t = e.touches[0];
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    const dy = Math.abs(t.clientY - start.y);
+    if (!edgeSwiping) {
+      if (dy > dx && dy > 10) {
+        edgeStart.current = null;
+        return;
+      }
+      if (dx > 8) setEdgeSwiping(true);
+    }
+    if (dx > 0) {
+      setEdgeSwipeX(dx);
+    }
+  };
 
-  if (subpage === 'settings') {
-    return (
-      <SettingsView
-        settings={settings}
-        onUpdateSettings={onUpdateSettings}
-        onOpenFavorites={onOpenFavorites}
-        lastUpdatedAt={lastUpdatedAt}
-        onBack={() => onNavigate(null)}
-      />
-    );
-  }
+  const handleEdgeTouchEnd = () => {
+    const start = edgeStart.current;
+    edgeStart.current = null;
+    if (!start || !edgeSwiping) {
+      setEdgeSwipeX(0);
+      setEdgeSwiping(false);
+      return;
+    }
+    const dt = Math.max(16, performance.now() - start.t);
+    const velocity = edgeSwipeX / dt;
+    setEdgeSwiping(false);
+
+    if (edgeSwipeX > 105 || velocity > 0.5) {
+      triggerHaptic('light');
+      onNavigate(null);
+    } else {
+      setEdgeSwipeX(0);
+    }
+  };
 
   const menuItems: { id: MoreSubpage; label: string; subtitle: string; icon: React.ReactNode }[] = [
     { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', icon: <RatesListIcon size={21} /> },
@@ -120,34 +148,108 @@ export function MoreScreen({
     { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', icon: <SettingsIcon size={21} /> },
   ];
 
-  return (
-    <div className="screen-scroll native-scroll">
-      <div className="screen-content top-pad-lg">
-        <h1 className="page-title">Другое</h1>
+  const swipeRatio = Math.min(1, edgeSwipeX / 360);
+  const rootParallax = subVisible ? -22 * (1 - swipeRatio) : 0;
+  const rootOpacity = subVisible ? 0.55 + 0.45 * swipeRatio : 1;
 
-        <div className="card-stack">
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="menu-row-card"
-              onClick={() => {
-                triggerHaptic('selection');
-                onNavigate(item.id);
-              }}
-            >
-              <span className="menu-row-icon">{item.icon}</span>
-              <span className="menu-row-text">
-                <span className="menu-row-label">{item.label}</span>
-                <span className="menu-row-sub">{item.subtitle}</span>
-              </span>
-              <span className="menu-row-chevron">
-                <ChevronRightIcon size={18} />
-              </span>
-            </button>
-          ))}
+  return (
+    <div className="nav-stack">
+      {/* Root Menu Layer (stays mounted with smooth iOS parallax behind pushed subpages) */}
+      <div
+        className={`nav-root-layer ${edgeSwiping ? 'is-swiping' : ''}`}
+        style={{
+          transform: `translate3d(${rootParallax}%, 0, 0)`,
+          opacity: rootOpacity,
+          pointerEvents: subVisible ? 'none' : 'auto',
+        }}
+      >
+        <div className="screen-scroll native-scroll">
+          <div className="screen-content top-pad-lg">
+            <h1 className="page-title">Другое</h1>
+
+            <div className="card-stack">
+              {menuItems.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="menu-row-card stagger-card"
+                  style={{ '--i': idx } as React.CSSProperties}
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    onNavigate(item.id);
+                  }}
+                >
+                  <span className="menu-row-icon">{item.icon}</span>
+                  <span className="menu-row-text">
+                    <span className="menu-row-label">{item.label}</span>
+                    <span className="menu-row-sub">{item.subtitle}</span>
+                  </span>
+                  <span className="menu-row-chevron">
+                    <ChevronRightIcon size={18} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Pushed Subpage Layer (slides smoothly from right + supports left-edge swipe back) */}
+      {renderedSubpage !== null && (
+        <div
+          className={`nav-sub-layer ${subVisible ? 'is-open' : ''} ${edgeSwiping ? 'is-swiping' : ''}`}
+          style={
+            subVisible && edgeSwipeX > 0
+              ? { transform: `translate3d(${edgeSwipeX}px, 0, 0)` }
+              : undefined
+          }
+          onTouchStart={handleEdgeTouchStart}
+          onTouchMove={handleEdgeTouchMove}
+          onTouchEnd={handleEdgeTouchEnd}
+        >
+          {renderedSubpage === 'all-rates' && (
+            <AllRatesView
+              rates={rates}
+              onBack={() => onNavigate(null)}
+              onSelectCurrency={(code) => {
+                onChangeChartCurrency(code);
+                onNavigate('chart');
+              }}
+            />
+          )}
+
+          {renderedSubpage === 'chart' && (
+            <ChartView
+              rates={rates}
+              selectedCode={chartCurrency}
+              onSelectCode={onChangeChartCurrency}
+              onBack={() => onNavigate(null)}
+            />
+          )}
+
+          {renderedSubpage === 'commodities' && (
+            <CommoditiesView rates={rates} onBack={() => onNavigate(null)} />
+          )}
+
+          {renderedSubpage === 'archive' && (
+            <ArchiveView onBack={() => onNavigate(null)} />
+          )}
+
+          {renderedSubpage === 'stocks' && (
+            <StocksView onBack={() => onNavigate(null)} />
+          )}
+
+          {renderedSubpage === 'settings' && (
+            <SettingsView
+              settings={settings}
+              onUpdateSettings={onUpdateSettings}
+              onOpenFavorites={onOpenFavorites}
+              lastUpdatedAt={lastUpdatedAt}
+              onBack={() => onNavigate(null)}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -438,7 +540,12 @@ function ChartView({
             ) : points.length < 2 ? (
               <div className="chart-loading">Нет данных за период</div>
             ) : (
-              <svg viewBox={`0 0 ${svgW} ${svgH}`} className="chart-svg" preserveAspectRatio="none">
+              <svg
+                key={`${selectedCode}-${days}`}
+                viewBox={`0 0 ${svgW} ${svgH}`}
+                className="chart-svg"
+                preserveAspectRatio="none"
+              >
                 <defs>
                   <linearGradient id="byrateArea" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#FFDD2D" stopOpacity="0.42" />
@@ -457,7 +564,7 @@ function ChartView({
                     strokeDasharray="4 4"
                   />
                 ))}
-                <path d={areaPath} fill="url(#byrateArea)" />
+                <path d={areaPath} fill="url(#byrateArea)" className="chart-area-fade" />
                 <path
                   d={linePath}
                   fill="none"
@@ -465,7 +572,8 @@ function ChartView({
                   strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="chart-glow-path"
+                  pathLength={1}
+                  className="chart-glow-path chart-line-draw"
                 />
                 {activeCoords && (
                   <>
@@ -497,21 +605,12 @@ function ChartView({
             )}
           </div>
 
-          <div className="segmented-control chart-periods">
-            {CHART_PERIODS.map((p) => (
-              <button
-                key={p.days}
-                type="button"
-                className={`seg-btn ${days === p.days ? 'is-active' : ''}`}
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setDays(p.days);
-                }}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            value={days}
+            onChange={setDays}
+            options={CHART_PERIODS}
+            className="chart-periods"
+          />
         </div>
 
         {stats && (
@@ -608,13 +707,17 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
               <div className="skeleton-line short" />
             </div>
           ) : (
-            items.map((item) => {
+            items.map((item, idx) => {
               const price = item.price * factor;
               const diff = item.diff * factor;
               const deltaClass =
                 diff > 0 ? 'delta-up' : diff < 0 ? 'delta-down' : 'delta-flat';
               return (
-                <div key={item.symbol} className="rate-card">
+                <div
+                  key={item.symbol}
+                  className="rate-card stagger-card"
+                  style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
+                >
                   <div className="rate-card-left">
                     <div
                       className="commodity-badge"
@@ -716,7 +819,7 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
       <div className="screen-content">
         <h1 className="page-title">Архив валют</h1>
 
-        <div className="card-stack">
+        <div key={date} className="card-stack tab-content-fade">
           {loading ? (
             <div className="rate-card skeleton-card">
               <div className="skeleton-line wide" />
@@ -841,11 +944,15 @@ function StocksView({ onBack }: { onBack: () => void }) {
               <div className="skeleton-line short" />
             </div>
           ) : (
-            filtered.map((stock) => {
+            filtered.map((stock, idx) => {
               const deltaClass =
                 stock.diff > 0 ? 'delta-up' : stock.diff < 0 ? 'delta-down' : 'delta-flat';
               return (
-                <div key={stock.symbol} className="rate-card">
+                <div
+                  key={stock.symbol}
+                  className="rate-card stagger-card"
+                  style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
+                >
                   <div className="rate-card-left">
                     <div
                       className="stock-badge"
@@ -895,10 +1002,10 @@ function SettingsView({
 }) {
   const [cacheNotice, setCacheNotice] = useState<string | null>(null);
 
-  const themes: { id: ThemeMode; label: string }[] = [
-    { id: 'dark', label: 'Тёмная' },
-    { id: 'light', label: 'Светлая' },
-    { id: 'system', label: 'Авто' },
+  const themes: { value: ThemeMode; label: string }[] = [
+    { value: 'dark', label: 'Тёмная' },
+    { value: 'light', label: 'Светлая' },
+    { value: 'system', label: 'Авто' },
   ];
 
   return (
@@ -949,21 +1056,12 @@ function SettingsView({
 
           <div className="settings-row column">
             <div className="settings-label">Оформление</div>
-            <div className="segmented-control compact">
-              {themes.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`seg-btn ${settings.themeMode === t.id ? 'is-active' : ''}`}
-                  onClick={() => {
-                    triggerHaptic('selection');
-                    onUpdateSettings({ themeMode: t.id });
-                  }}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              value={settings.themeMode}
+              onChange={(mode) => onUpdateSettings({ themeMode: mode })}
+              options={themes}
+              className="compact"
+            />
           </div>
 
           <div className="settings-row">

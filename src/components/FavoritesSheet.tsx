@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { NbrbRate } from '../types';
 import { getCurrencyDisplayName } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { FlagIcon, SearchIcon, StarIcon } from './Icons';
+import { SegmentedControl } from './SegmentedControl';
 
 interface FavoritesSheetProps {
   open: boolean;
@@ -23,9 +24,40 @@ export function FavoritesSheet({
   onToggle,
   onClose,
 }: FavoritesSheetProps) {
+  const [rendered, setRendered] = useState(open);
+  const [visible, setVisible] = useState(false);
   const [tab, setTab] = useState<'favorites' | 'all'>('all');
   const [query, setQuery] = useState('');
+
+  // Interactive 1:1 vertical drag-to-dismiss state
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef<{ y: number; t: number } | null>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      setDragY(0);
+      setDragging(false);
+      // Double rAF guarantees initial offscreen frame paints before spring-in
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => setVisible(true));
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
+    }
+    setVisible(false);
+    const timer = window.setTimeout(() => {
+      setRendered(false);
+      setDragY(0);
+      setQuery('');
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   const allItems = useMemo(() => {
     const base = rates.map((r) => ({
@@ -47,7 +79,37 @@ export function FavoritesSheet({
     });
   }, [allItems, tab, selectedCodes, query]);
 
-  if (!open) return null;
+  if (!rendered) return null;
+
+  const onDragStart = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button, input')) return;
+    dragStart.current = { y: e.clientY, t: performance.now() };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onDragMove = (e: React.PointerEvent) => {
+    if (!dragStart.current) return;
+    const dy = e.clientY - dragStart.current.y;
+    // Rubber-band resistance when pulling upward
+    setDragY(dy < 0 ? dy * 0.18 : dy);
+  };
+
+  const onDragEnd = (e: React.PointerEvent) => {
+    if (!dragStart.current) return;
+    const dy = e.clientY - dragStart.current.y;
+    const dt = Math.max(16, performance.now() - dragStart.current.t);
+    const velocity = dy / dt; // px/ms
+    dragStart.current = null;
+    setDragging(false);
+
+    if (dy > 110 || velocity > 0.55) {
+      triggerHaptic('light');
+      onClose();
+    } else {
+      setDragY(0);
+    }
+  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -72,9 +134,12 @@ export function FavoritesSheet({
     }
   };
 
+  const backdropProgress = visible ? Math.max(0, 1 - dragY / 420) : 0;
+
   return (
     <div
-      className="sheet-backdrop"
+      className={`sheet-backdrop ${visible ? 'is-open' : ''}`}
+      style={{ opacity: backdropProgress }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           triggerHaptic('light');
@@ -83,58 +148,52 @@ export function FavoritesSheet({
       }}
     >
       <div
-        className="sheet-panel"
+        className={`sheet-panel ${visible ? 'is-open' : ''} ${dragging ? 'is-dragging' : ''}`}
+        style={
+          visible
+            ? { transform: `translate3d(0, ${dragY}px, 0)` }
+            : undefined
+        }
         role="dialog"
         aria-modal="true"
         aria-label={title}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <div className="sheet-handle-bar" aria-hidden="true">
-          <div className="sheet-handle" />
+        <div
+          className="sheet-drag-zone"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+        >
+          <div className="sheet-handle-bar" aria-hidden="true">
+            <div className="sheet-handle" />
+          </div>
+
+          <div className="sheet-header">
+            <h2 className="sheet-title">{title}</h2>
+            <button
+              type="button"
+              className="glass-pill-btn primary"
+              onClick={() => {
+                triggerHaptic('light');
+                onClose();
+              }}
+            >
+              Готово
+            </button>
+          </div>
         </div>
 
-        <div className="sheet-header">
-          <h2 className="sheet-title">{title}</h2>
-          <button
-            type="button"
-            className="glass-pill-btn primary"
-            onClick={() => {
-              triggerHaptic('light');
-              onClose();
-            }}
-          >
-            Готово
-          </button>
-        </div>
-
-        {/* Text-only segmented tabs per trackbus-design */}
-        <div className="segmented-control" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'favorites'}
-            className={`seg-btn ${tab === 'favorites' ? 'is-active' : ''}`}
-            onClick={() => {
-              triggerHaptic('selection');
-              setTab('favorites');
-            }}
-          >
-            Избранное ({selectedCodes.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'all'}
-            className={`seg-btn ${tab === 'all' ? 'is-active' : ''}`}
-            onClick={() => {
-              triggerHaptic('selection');
-              setTab('all');
-            }}
-          >
-            Все
-          </button>
-        </div>
+        <SegmentedControl
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'favorites', label: `Избранное (${selectedCodes.length})` },
+            { value: 'all', label: 'Все' },
+          ]}
+        />
 
         <div className="search-field sheet-search">
           <SearchIcon size={16} />
@@ -160,7 +219,7 @@ export function FavoritesSheet({
         <div className="sheet-section-label">Курсы валют</div>
 
         <div className="sheet-body native-scroll">
-          <div className="glass-list-group">
+          <div key={tab} className="glass-list-group tab-content-fade">
             {filtered.length === 0 ? (
               <div className="empty-state">Ничего не найдено</div>
             ) : (

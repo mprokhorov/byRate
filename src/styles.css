@@ -162,6 +162,7 @@ button {
   margin: 0 auto;
   background: var(--bg);
   overflow: hidden;
+  transition: background-color 0.34s ease, color 0.28s ease;
 }
 
 .ambient-canvas {
@@ -175,7 +176,7 @@ button {
 .ambient-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(42px);
+  filter: blur(44px);
   will-change: transform;
 }
 
@@ -185,6 +186,7 @@ button {
   width: 340px;
   height: 340px;
   background: var(--orb-gold);
+  animation: orbFloatGold 18s ease-in-out infinite alternate;
 }
 
 .orb-blue {
@@ -193,6 +195,7 @@ button {
   width: 380px;
   height: 380px;
   background: var(--orb-blue);
+  animation: orbFloatBlue 22s ease-in-out infinite alternate;
 }
 
 .orb-emerald {
@@ -201,6 +204,34 @@ button {
   width: 360px;
   height: 360px;
   background: var(--orb-emerald);
+  animation: orbFloatEmerald 20s ease-in-out infinite alternate;
+}
+
+@keyframes orbFloatGold {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, 28px, 0) scale(1.1);
+  }
+}
+
+@keyframes orbFloatBlue {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(28px, -22px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbFloatEmerald {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-22px, -26px, 0) scale(1.12);
+  }
 }
 
 .app-main {
@@ -210,6 +241,167 @@ button {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* Smooth directional tab screen transitions */
+.screen-transition {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
+}
+
+.screen-transition.dir-right {
+  animation: screenSlideFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen-transition.dir-left {
+  animation: screenSlideFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen-transition.dir-none {
+  animation: screenFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes screenSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes screenSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Native iOS UINavigationController Push/Pop Stack */
+.nav-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nav-root-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.nav-sub-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  background-image:
+    radial-gradient(340px circle at 92% 4%, rgba(255, 212, 42, 0.17), transparent 68%),
+    radial-gradient(380px circle at 6% 42%, rgba(59, 130, 246, 0.19), transparent 70%),
+    radial-gradient(360px circle at 90% 94%, rgba(20, 184, 166, 0.15), transparent 68%);
+  transform: translate3d(100%, 0, 0);
+  box-shadow: -18px 0 42px rgba(0, 0, 0, 0.42);
+  will-change: transform;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  z-index: 4;
+}
+
+:root[data-theme='light'] .nav-sub-layer {
+  background-image:
+    radial-gradient(340px circle at 92% 4%, rgba(255, 212, 42, 0.28), transparent 68%),
+    radial-gradient(380px circle at 6% 42%, rgba(96, 165, 250, 0.28), transparent 70%),
+    radial-gradient(360px circle at 90% 94%, rgba(45, 212, 191, 0.22), transparent 68%);
+}
+
+.nav-sub-layer.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.nav-root-layer.is-swiping,
+.nav-sub-layer.is-swiping {
+  transition: none !important;
+}
+
+/* Collapsible filter drawer */
+.filter-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.filter-collapse-inner {
+  overflow: hidden;
+}
+
+/* Staggered card entrance */
+.stagger-card {
+  animation: cardReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 32ms);
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.tab-content-fade {
+  animation: tabContentFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabContentFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 /* Native scrolling (OS/iOS native scrollbars preserved!) */
@@ -1113,6 +1305,31 @@ button {
   filter: drop-shadow(0 0 8px rgba(255, 221, 45, 0.45));
 }
 
+.chart-line-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chartDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.chart-area-fade {
+  animation: chartAreaIn 0.55s ease-out forwards;
+}
+
+@keyframes chartDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chartAreaIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .chart-loading {
   font-size: 14px;
   color: var(--text-muted);
@@ -1257,7 +1474,40 @@ button {
     inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
+/* Smoothly gliding Liquid Glass active lens pill */
+.tabbar-lens {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 5);
+  border-radius: 28px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 221, 45, 0.27) 0%,
+    rgba(255, 221, 45, 0.12) 100%
+  );
+  border: 1px solid rgba(255, 221, 45, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(255, 221, 45, 0.18);
+  will-change: transform;
+  transition: transform 0.38s cubic-bezier(0.28, 1.15, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-theme='light'] .tabbar-lens {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 221, 45, 0.68) 0%,
+    rgba(255, 221, 45, 0.36) 100%
+  );
+  border-color: rgba(255, 195, 0, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(255, 200, 0, 0.22);
+}
+
 .tabbar-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1269,31 +1519,27 @@ button {
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+  transition: color 0.24s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tabbar-item:active {
-  transform: scale(0.92);
+  transform: scale(0.9);
+}
+
+.tabbar-icon {
+  display: inline-flex;
+  transition: transform 0.32s cubic-bezier(0.28, 1.35, 0.36, 1);
 }
 
 .tabbar-item.is-active {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 221, 45, 0.25) 0%,
-    rgba(255, 221, 45, 0.11) 100%
-  );
-  border-color: rgba(255, 221, 45, 0.34);
   color: var(--accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px rgba(255, 221, 45, 0.16);
+}
+
+.tabbar-item.is-active .tabbar-icon {
+  transform: translateY(-1px) scale(1.08);
 }
 
 :root[data-theme='light'] .tabbar-item.is-active {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 221, 45, 0.62) 0%,
-    rgba(255, 221, 45, 0.34) 100%
-  );
-  border-color: rgba(255, 195, 0, 0.45);
   color: #151200;
 }
 
@@ -1309,13 +1555,20 @@ button {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 6, 12, 0.52);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(4, 6, 12, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   z-index: 60;
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-backdrop.is-open {
+  pointer-events: auto;
 }
 
 .sheet-panel {
@@ -1331,18 +1584,26 @@ button {
   display: flex;
   flex-direction: column;
   padding: 0 16px calc(var(--safe-bottom) + 12px);
-  animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 102%, 0);
+  will-change: transform;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@keyframes sheetUp {
-  from {
-    transform: translateY(44px);
-    opacity: 0.72;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+.sheet-panel.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.sheet-panel.is-dragging {
+  transition: none !important;
+}
+
+.sheet-drag-zone {
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet-drag-zone:active {
+  cursor: grabbing;
 }
 
 .sheet-handle-bar {
@@ -1355,7 +1616,7 @@ button {
   width: 42px;
   height: 4.5px;
   border-radius: 999px;
-  background: rgba(168, 180, 204, 0.42);
+  background: rgba(168, 180, 204, 0.45);
 }
 
 .sheet-header {
@@ -1372,10 +1633,10 @@ button {
   letter-spacing: -0.02em;
 }
 
+/* Sliding spring SegmentedControl */
 .segmented-control {
+  position: relative;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
   padding: 3.5px;
   border-radius: 999px;
   background: var(--input-bg);
@@ -1387,7 +1648,23 @@ button {
   margin-bottom: 0;
 }
 
+.seg-thumb {
+  position: absolute;
+  top: 3.5px;
+  bottom: 3.5px;
+  left: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  box-shadow: 0 4px 14px rgba(255, 221, 45, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  will-change: transform;
+  transition: transform 0.34s cubic-bezier(0.3, 1.12, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .seg-btn {
+  position: relative;
+  z-index: 1;
   height: 35px;
   border: none;
   border-radius: 999px;
@@ -1396,14 +1673,12 @@ button {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  transition: color 0.22s ease;
 }
 
 .seg-btn.is-active {
-  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(255, 221, 45, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .sheet-search {
@@ -1434,6 +1709,11 @@ button {
   border-bottom: 1px solid var(--divider);
   cursor: pointer;
   text-align: left;
+  transition: background-color 0.16s ease;
+}
+
+.fav-row:active {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .fav-row:last-child {
@@ -1463,13 +1743,16 @@ button {
 
 .fav-star {
   color: var(--text-muted);
+  display: inline-flex;
+  transition: transform 0.26s cubic-bezier(0.28, 1.45, 0.36, 1), color 0.2s ease;
 }
 
 .fav-star.is-active {
   color: var(--accent);
+  transform: scale(1.16);
 }
 
-/* ==================== States & Skeleton ==================== */
+/* ==================== States & Shimmer Skeleton ==================== */
 
 .empty-state {
   padding: 28px 16px;
@@ -1487,7 +1770,23 @@ button {
 .skeleton-line {
   height: 14px;
   border-radius: 999px;
-  background: rgba(168, 180, 204, 0.18);
+  background: linear-gradient(
+    90deg,
+    rgba(168, 180, 204, 0.12) 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(168, 180, 204, 0.12) 75%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
 
 .skeleton-line.wide {
@@ -1511,4 +1810,16 @@ button {
   font-weight: 700;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   z-index: 80;
+  animation: toastPop 0.34s cubic-bezier(0.28, 1.35, 0.36, 1) both;
+}
+
+@keyframes toastPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
 }

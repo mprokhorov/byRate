@@ -136,23 +136,25 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
           )}
         </div>
 
-        {showFilters && (
-          <div className="chip-row native-scroll-x">
-            {SORT_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                className={`filter-chip ${sortBy === opt.key ? 'is-active' : ''}`}
-                onClick={() => {
-                  triggerHaptic('selection');
-                  setSortBy(opt.key);
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
+        <div className={`filter-collapse ${showFilters ? 'is-open' : ''}`}>
+          <div className="filter-collapse-inner">
+            <div className="chip-row native-scroll-x">
+              {SORT_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`filter-chip ${sortBy === opt.key ? 'is-active' : ''}`}
+                  onClick={() => {
+                    triggerHaptic('selection');
+                    setSortBy(opt.key);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
+        </div>
 
         <div className="card-stack">
           {loading && banks.length === 0 ? (

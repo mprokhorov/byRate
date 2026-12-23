@@ -24,6 +24,7 @@ import { ConverterScreen } from './screens/ConverterScreen';
 import { MoreScreen } from './screens/MoreScreen';
 
 const SETTINGS_KEY = 'byrate_settings_v1';
+const TAB_ORDER: MainTab[] = ['home', 'banks', 'crypto', 'converter', 'more'];
 
 const DEFAULT_SETTINGS: AppSettings = {
   themeMode: 'dark',
@@ -46,6 +47,7 @@ function loadSettings(): AppSettings {
 export function App() {
   const [settings, setSettings] = useState<AppSettings>(loadSettings);
   const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [tabDir, setTabDir] = useState<'left' | 'right' | 'none'>('none');
   const [moreSubpage, setMoreSubpage] = useState<MoreSubpage>(null);
   const [chartCurrency, setChartCurrency] = useState<string>('USD');
 
@@ -135,13 +137,19 @@ export function App() {
     });
   };
 
-  const handleTabClick = (tab: MainTab) => {
+  const switchTab = (nextTab: MainTab) => {
     triggerHaptic('selection');
-    if (tab === 'more' && activeTab === 'more') {
-      setMoreSubpage(null);
+    if (nextTab === activeTab) {
+      if (nextTab === 'more') setMoreSubpage(null);
+      return;
     }
-    setActiveTab(tab);
+    const prevIdx = TAB_ORDER.indexOf(activeTab);
+    const nextIdx = TAB_ORDER.indexOf(nextTab);
+    setTabDir(nextIdx > prevIdx ? 'right' : 'left');
+    setActiveTab(nextTab);
   };
+
+  const activeIdx = TAB_ORDER.indexOf(activeTab);
 
   const tabs: { id: MainTab; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'Главная', icon: <TabHomeIcon size={21} /> },
@@ -158,62 +166,73 @@ export function App() {
         <div className="ambient-orb orb-blue" />
         <div className="ambient-orb orb-emerald" />
       </div>
+
       <main className="app-main">
-        {activeTab === 'home' && (
-          <HomeScreen
-            rates={nbrbRates}
-            favoriteCurrencies={settings.favoriteCurrencies}
-            crypto={crypto}
-            favoriteCrypto={settings.favoriteCrypto}
-            cryptoUpdatedAt={cryptoUpdatedAt}
-            loading={loading}
-            onRefresh={() => void refreshAll()}
-            onOpenFavorites={() => setFavSheetMode('home')}
-            onSelectCurrencyChart={(code) => {
-              setChartCurrency(code);
-              setMoreSubpage('chart');
-              setActiveTab('more');
-            }}
-            onOpenCryptoTab={() => setActiveTab('crypto')}
-          />
-        )}
+        <div key={activeTab} className={`screen-transition dir-${tabDir}`}>
+          {activeTab === 'home' && (
+            <HomeScreen
+              rates={nbrbRates}
+              favoriteCurrencies={settings.favoriteCurrencies}
+              crypto={crypto}
+              favoriteCrypto={settings.favoriteCrypto}
+              cryptoUpdatedAt={cryptoUpdatedAt}
+              loading={loading}
+              onRefresh={() => void refreshAll()}
+              onOpenFavorites={() => setFavSheetMode('home')}
+              onSelectCurrencyChart={(code) => {
+                setChartCurrency(code);
+                setMoreSubpage('chart');
+                setTabDir('right');
+                setActiveTab('more');
+              }}
+              onOpenCryptoTab={() => switchTab('crypto')}
+            />
+          )}
 
-        {activeTab === 'banks' && <ExchangersScreen banks={banks} loading={loading} />}
+          {activeTab === 'banks' && <ExchangersScreen banks={banks} loading={loading} />}
 
-        {activeTab === 'crypto' && (
-          <CryptoScreen
-            coins={crypto}
-            updatedAt={cryptoUpdatedAt}
-            favoriteCrypto={settings.favoriteCrypto}
-            onToggleFavorite={toggleFavoriteCrypto}
-          />
-        )}
+          {activeTab === 'crypto' && (
+            <CryptoScreen
+              coins={crypto}
+              updatedAt={cryptoUpdatedAt}
+              favoriteCrypto={settings.favoriteCrypto}
+              onToggleFavorite={toggleFavoriteCrypto}
+            />
+          )}
 
-        {activeTab === 'converter' && (
-          <ConverterScreen
-            rates={nbrbRates}
-            currencies={settings.converterCurrencies}
-            onOpenEditor={() => setFavSheetMode('converter')}
-          />
-        )}
+          {activeTab === 'converter' && (
+            <ConverterScreen
+              rates={nbrbRates}
+              currencies={settings.converterCurrencies}
+              onOpenEditor={() => setFavSheetMode('converter')}
+            />
+          )}
 
-        {activeTab === 'more' && (
-          <MoreScreen
-            subpage={moreSubpage}
-            onNavigate={setMoreSubpage}
-            rates={nbrbRates}
-            chartCurrency={chartCurrency}
-            onChangeChartCurrency={setChartCurrency}
-            settings={settings}
-            onUpdateSettings={updateSettings}
-            onOpenFavorites={() => setFavSheetMode('home')}
-            lastUpdatedAt={nbrbUpdatedAt}
-          />
-        )}
+          {activeTab === 'more' && (
+            <MoreScreen
+              subpage={moreSubpage}
+              onNavigate={setMoreSubpage}
+              rates={nbrbRates}
+              chartCurrency={chartCurrency}
+              onChangeChartCurrency={setChartCurrency}
+              settings={settings}
+              onUpdateSettings={updateSettings}
+              onOpenFavorites={() => setFavSheetMode('home')}
+              lastUpdatedAt={nbrbUpdatedAt}
+            />
+          )}
+        </div>
       </main>
 
       <nav className="tabbar-dock" aria-label="Навигация">
         <div className="tabbar-glass">
+          <div
+            className="tabbar-lens"
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${activeIdx * 100}%, 0, 0)`,
+            }}
+          />
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -221,7 +240,7 @@ export function App() {
                 key={tab.id}
                 type="button"
                 className={`tabbar-item ${isActive ? 'is-active' : ''}`}
-                onClick={() => handleTabClick(tab.id)}
+                onClick={() => switchTab(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="tabbar-icon">{tab.icon}</span>
