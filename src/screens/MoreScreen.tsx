@@ -31,7 +31,6 @@ import {
   SettingsIcon,
   StocksIcon,
 } from '../components/Icons';
-import { InAppScrollX, InAppScrollY } from '../components/InAppScroll';
 
 interface MoreScreenProps {
   subpage: MoreSubpage;
@@ -112,19 +111,18 @@ export function MoreScreen({
     );
   }
 
-  const menuItems: { id: MoreSubpage; label: string; icon: React.ReactNode }[] = [
-    { id: 'all-rates', label: 'Все курсы валют', icon: <RatesListIcon size={22} /> },
-    { id: 'chart', label: 'График торгов', icon: <ChartLineIcon size={22} /> },
-    { id: 'commodities', label: 'Ресурсы', icon: <ResourcesIcon size={22} /> },
-    { id: 'archive', label: 'Архив валют', icon: <ArchiveIcon size={22} /> },
-    { id: 'stocks', label: 'Акции', icon: <StocksIcon size={22} /> },
-    { id: 'settings', label: 'Настройки', icon: <SettingsIcon size={22} /> },
+  const menuItems: { id: MoreSubpage; label: string; subtitle: string; icon: React.ReactNode }[] = [
+    { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', icon: <RatesListIcon size={21} /> },
+    { id: 'chart', label: 'График торгов', subtitle: 'Динамика за неделю, месяц и год', icon: <ChartLineIcon size={21} /> },
+    { id: 'commodities', label: 'Ресурсы', subtitle: 'Золото, серебро, нефть и газ', icon: <ResourcesIcon size={21} /> },
+    { id: 'archive', label: 'Архив валют', subtitle: 'Курсы на любую дату с 2016 года', icon: <ArchiveIcon size={21} /> },
+    { id: 'stocks', label: 'Акции', subtitle: 'Котировки мировых компаний', icon: <StocksIcon size={21} /> },
+    { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', icon: <SettingsIcon size={21} /> },
   ];
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <div className="top-bar-spacer" />
+    <div className="screen-scroll native-scroll">
+      <div className="screen-content top-pad-lg">
         <h1 className="page-title">Другое</h1>
 
         <div className="card-stack">
@@ -139,7 +137,10 @@ export function MoreScreen({
               }}
             >
               <span className="menu-row-icon">{item.icon}</span>
-              <span className="menu-row-label">{item.label}</span>
+              <span className="menu-row-text">
+                <span className="menu-row-label">{item.label}</span>
+                <span className="menu-row-sub">{item.subtitle}</span>
+              </span>
               <span className="menu-row-chevron">
                 <ChevronRightIcon size={18} />
               </span>
@@ -147,7 +148,7 @@ export function MoreScreen({
           ))}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -177,9 +178,9 @@ function AllRatesView({
   }, [rates, query]);
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -191,8 +192,11 @@ function AllRatesView({
           >
             <BackIcon size={20} />
           </button>
-        </header>
+          <span className="glass-status-chip">НБРБ · {rates.length} валют</span>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Курсы валют</h1>
 
         <div className="search-field">
@@ -236,14 +240,16 @@ function AllRatesView({
                 </div>
                 <div className="archive-card-bottom">
                   <div className="rate-card-left">
-                    <FlagIcon code={r.code} size={40} />
+                    <span className="icon-halo sm">
+                      <FlagIcon code={r.code} size={38} />
+                    </span>
                     <span className="rate-code">{r.code}</span>
                   </div>
                   <div className="rate-card-right">
                     <span className="rate-value tabular-nums">
                       {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
                     </span>
-                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
                       {formatDelta(r.diff, 'Br', 4)}
                     </span>
                   </div>
@@ -253,7 +259,7 @@ function AllRatesView({
           })}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -316,10 +322,9 @@ function ChartView({
       ? points[activeIndex]
       : points[points.length - 1] || null;
 
-  // Build SVG polyline path
   const svgW = 320;
-  const svgH = 170;
-  const padY = 16;
+  const svgH = 180;
+  const padY = 18;
 
   const { linePath, areaPath, activeCoords } = useMemo(() => {
     if (points.length < 2 || !stats) {
@@ -349,9 +354,9 @@ function ChartView({
   };
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -364,11 +369,13 @@ function ChartView({
             <BackIcon size={20} />
           </button>
           <span className="section-badge">НБРБ / БВФБ</span>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">График торгов</h1>
 
-        <InAppScrollX className="chip-row-wrap" scrollerClassName="chip-row">
+        <div className="chip-row native-scroll-x">
           {CHART_CURRENCIES.map((code) => (
             <button
               key={code}
@@ -382,12 +389,14 @@ function ChartView({
               {code}
             </button>
           ))}
-        </InAppScrollX>
+        </div>
 
         <div className="chart-card">
           <div className="chart-card-head">
             <div className="rate-card-left">
-              <FlagIcon code={selectedCode} size={36} />
+              <span className="icon-halo sm">
+                <FlagIcon code={selectedCode} size={36} />
+              </span>
               <div>
                 <div className="rate-code">
                   {curRate?.scale || 1} {selectedCode}
@@ -403,7 +412,7 @@ function ChartView({
               </div>
               {stats && (
                 <div
-                  className={`rate-delta tabular-nums ${
+                  className={`delta-pill tabular-nums ${
                     stats.diff > 0 ? 'delta-up' : stats.diff < 0 ? 'delta-down' : 'delta-flat'
                   }`}
                 >
@@ -432,18 +441,31 @@ function ChartView({
               <svg viewBox={`0 0 ${svgW} ${svgH}`} className="chart-svg" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="byrateArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFDD2D" stopOpacity="0.32" />
+                    <stop offset="0%" stopColor="#FFDD2D" stopOpacity="0.42" />
+                    <stop offset="65%" stopColor="#FFDD2D" stopOpacity="0.08" />
                     <stop offset="100%" stopColor="#FFDD2D" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
+                {[0.2, 0.5, 0.8].map((t) => (
+                  <line
+                    key={t}
+                    x1={0}
+                    y1={svgH * t}
+                    x2={svgW}
+                    y2={svgH * t}
+                    stroke="rgba(155,165,185,0.12)"
+                    strokeDasharray="4 4"
+                  />
+                ))}
                 <path d={areaPath} fill="url(#byrateArea)" />
                 <path
                   d={linePath}
                   fill="none"
                   stroke="#FFDD2D"
-                  strokeWidth="2.6"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="chart-glow-path"
                 />
                 {activeCoords && (
                   <>
@@ -452,15 +474,21 @@ function ChartView({
                       y1={0}
                       x2={activeCoords.x}
                       y2={svgH}
-                      stroke="rgba(255,221,45,0.35)"
+                      stroke="rgba(255,221,45,0.45)"
                       strokeDasharray="3 3"
                     />
                     <circle
                       cx={activeCoords.x}
                       cy={activeCoords.y}
-                      r="5"
+                      r="9"
+                      fill="rgba(255,221,45,0.22)"
+                    />
+                    <circle
+                      cx={activeCoords.x}
+                      cy={activeCoords.y}
+                      r="4.8"
                       fill="#FFDD2D"
-                      stroke="#0D0E12"
+                      stroke="#0B0D14"
                       strokeWidth="2"
                     />
                   </>
@@ -499,7 +527,7 @@ function ChartView({
           </div>
         )}
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -544,9 +572,9 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
   };
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -564,11 +592,13 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
             onClick={cycleCurrency}
             title="Переключить валюту отображения"
           >
-            <FlagIcon code={quoteCurrency} size={26} />
+            <FlagIcon code={quoteCurrency} size={24} />
             <span>{quoteCurrency}</span>
           </button>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Ресурсы</h1>
 
         <div className="card-stack">
@@ -588,7 +618,9 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
                   <div className="rate-card-left">
                     <div
                       className="commodity-badge"
-                      style={{ background: item.accent }}
+                      style={{
+                        background: `linear-gradient(145deg, ${item.accent}, color-mix(in srgb, ${item.accent} 58%, #000))`,
+                      }}
                       aria-hidden="true"
                     >
                       {item.code?.slice(0, 3) || item.name.slice(0, 2)}
@@ -602,7 +634,7 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
                     <span className="rate-value tabular-nums">
                       {formatNum(price, 2)} {symbol}
                     </span>
-                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
                       {formatDelta(diff, symbol, 2)}
                     </span>
                   </div>
@@ -612,7 +644,7 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
           )}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -647,9 +679,9 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
   );
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -678,8 +710,10 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
               aria-label="Выбрать дату архива"
             />
           </label>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Архив валют</h1>
 
         <div className="card-stack">
@@ -702,14 +736,16 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
                   </div>
                   <div className="archive-card-bottom">
                     <div className="rate-card-left">
-                      <FlagIcon code={r.code} size={40} />
+                      <span className="icon-halo sm">
+                        <FlagIcon code={r.code} size={38} />
+                      </span>
                       <span className="rate-code">{r.code}</span>
                     </div>
                     <div className="rate-card-right">
                       <span className="rate-value tabular-nums">
                         {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
                       </span>
-                      <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      <span className={`delta-pill tabular-nums ${deltaClass}`}>
                         {formatDelta(r.diff, 'Br', 4)}
                       </span>
                     </div>
@@ -720,7 +756,7 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
           )}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -756,9 +792,9 @@ function StocksView({ onBack }: { onBack: () => void }) {
   }, [items, query]);
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -770,8 +806,11 @@ function StocksView({ onBack }: { onBack: () => void }) {
           >
             <BackIcon size={20} />
           </button>
-        </header>
+          <span className="glass-status-chip">NASDAQ · NYSE</span>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Акции</h1>
 
         <div className="search-field">
@@ -810,7 +849,9 @@ function StocksView({ onBack }: { onBack: () => void }) {
                   <div className="rate-card-left">
                     <div
                       className="stock-badge"
-                      style={{ background: stock.accent }}
+                      style={{
+                        background: `linear-gradient(145deg, ${stock.accent}, color-mix(in srgb, ${stock.accent} 55%, #000))`,
+                      }}
                       aria-hidden="true"
                     >
                       {stock.symbol.slice(0, 4)}
@@ -824,7 +865,7 @@ function StocksView({ onBack }: { onBack: () => void }) {
                     <span className="rate-value tabular-nums">
                       {formatNum(stock.price, 2)} $
                     </span>
-                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
                       {formatDelta(stock.diff, '$', 2)}
                     </span>
                   </div>
@@ -834,7 +875,7 @@ function StocksView({ onBack }: { onBack: () => void }) {
           )}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
 
@@ -861,9 +902,9 @@ function SettingsView({
   ];
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <button
             type="button"
             className="glass-icon-btn"
@@ -875,8 +916,10 @@ function SettingsView({
           >
             <BackIcon size={20} />
           </button>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Настройки</h1>
 
         <div className="settings-section-title">Основные</div>
@@ -975,6 +1018,6 @@ function SettingsView({
 
         {cacheNotice && <div className="toast-pill">{cacheNotice}</div>}
       </div>
-    </InAppScrollY>
+    </div>
   );
 }

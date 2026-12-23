@@ -67,7 +67,7 @@ export function App() {
           window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0D0E12' : '#F4F5F7');
+      if (meta) meta.setAttribute('content', dark ? '#070910' : '#EBF0F8');
     };
     applyTheme();
 
@@ -153,6 +153,11 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <div className="ambient-canvas" aria-hidden="true">
+        <div className="ambient-orb orb-gold" />
+        <div className="ambient-orb orb-blue" />
+        <div className="ambient-orb orb-emerald" />
+      </div>
       <main className="app-main">
         {activeTab === 'home' && (
           <HomeScreen

@@ -3,7 +3,6 @@ import type { NbrbRate } from '../types';
 import { getCurrencyDisplayName } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { FlagIcon, SearchIcon, StarIcon } from './Icons';
-import { InAppScrollY } from './InAppScroll';
 
 interface FavoritesSheetProps {
   open: boolean;
@@ -160,7 +159,7 @@ export function FavoritesSheet({
 
         <div className="sheet-section-label">Курсы валют</div>
 
-        <InAppScrollY className="sheet-body-wrap" scrollerClassName="sheet-body">
+        <div className="sheet-body native-scroll">
           <div className="glass-list-group">
             {filtered.length === 0 ? (
               <div className="empty-state">Ничего не найдено</div>
@@ -178,7 +177,9 @@ export function FavoritesSheet({
                     }}
                   >
                     <div className="fav-row-left">
-                      <FlagIcon code={item.code} size={30} />
+                      <span className="icon-halo sm">
+                        <FlagIcon code={item.code} size={30} />
+                      </span>
                       <div className="fav-row-text">
                         <span className="fav-row-name">{item.name}</span>
                         <span className="fav-row-code">{item.code}</span>
@@ -192,7 +193,7 @@ export function FavoritesSheet({
               })
             )}
           </div>
-        </InAppScrollY>
+        </div>
       </div>
     </div>
   );

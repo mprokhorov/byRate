@@ -3,7 +3,6 @@ import type { NbrbRate } from '../types';
 import { formatNum, getCurrencyDisplayName } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { EditIcon, FlagIcon, ShareIcon } from '../components/Icons';
-import { InAppScrollY } from '../components/InAppScroll';
 
 interface ConverterScreenProps {
   rates: NbrbRate[];
@@ -16,7 +15,6 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
   const [rawInput, setRawInput] = useState<string>('100');
   const [toast, setToast] = useState<string | null>(null);
 
-  // Value of 1 unit of currency in BYN
   const unitInByn = useMemo(() => {
     const map = new Map<string, number>();
     map.set('BYN', 1);
@@ -66,10 +64,10 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
   };
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
-          <div />
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
+          <span className="glass-status-chip">По курсу НБРБ</span>
           <div className="glass-pill-group">
             <button
               type="button"
@@ -92,8 +90,10 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
               <ShareIcon size={18} />
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Конвертер валют</h1>
 
         <div className="converter-card">
@@ -120,7 +120,9 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
                 }}
               >
                 <div className="converter-left">
-                  <FlagIcon code={code} size={42} />
+                  <span className="icon-halo">
+                    <FlagIcon code={code} size={42} />
+                  </span>
                   <span className="converter-code">{code}</span>
                 </div>
                 <div className="converter-right">
@@ -173,6 +175,6 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
 
         {toast && <div className="toast-pill">{toast}</div>}
       </div>
-    </InAppScrollY>
+    </div>
   );
 }

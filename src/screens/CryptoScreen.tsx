@@ -3,7 +3,6 @@ import type { CryptoCoin } from '../types';
 import { formatDateTime, formatDelta, formatNum } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { SearchIcon, StarIcon } from '../components/Icons';
-import { InAppScrollY } from '../components/InAppScroll';
 
 interface CryptoScreenProps {
   coins: CryptoCoin[];
@@ -29,12 +28,14 @@ export function CryptoScreen({
   }, [coins, query]);
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
-          <span className="muted-caption">Обновлено: {formatDateTime(updatedAt)}</span>
-        </header>
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
+          <span className="glass-status-chip">Обновлено: {formatDateTime(updatedAt)}</span>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Криптовалюта</h1>
 
         <div className="search-field">
@@ -71,16 +72,18 @@ export function CryptoScreen({
             return (
               <div key={coin.id} className="rate-card crypto-card">
                 <div className="rate-card-left">
-                  {coin.image ? (
-                    <img
-                      src={coin.image}
-                      alt={coin.symbol}
-                      className="coin-avatar"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
-                  )}
+                  <span className="icon-halo">
+                    {coin.image ? (
+                      <img
+                        src={coin.image}
+                        alt={coin.symbol}
+                        className="coin-avatar"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
+                    )}
+                  </span>
                   <div className="rate-card-meta">
                     <span className="rate-code">{coin.symbol}</span>
                     <span className="rate-subname">{coin.name}</span>
@@ -92,7 +95,7 @@ export function CryptoScreen({
                     <span className="rate-value tabular-nums">
                       {formatNum(coin.price, dec)} $
                     </span>
-                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
                       {formatDelta(coin.change24h, '$', dec)} (
                       {coin.changePct24h > 0 ? '+' : ''}
                       {formatNum(coin.changePct24h, 2)}%)
@@ -115,6 +118,6 @@ export function CryptoScreen({
           })}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }

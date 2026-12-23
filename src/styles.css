@@ -1,51 +1,121 @@
 /* ==========================================================================
-   byRate · Liquid Glass + T-Bank Fintech Design System (iOS PWA)
+   byRate · True iOS Liquid Glass × T-Bank Fintech Design System
+   Native OS/iOS scrollbars preserved (zero custom scrollbar overrides)
    ========================================================================== */
 
 :root {
-  --bg: #0D0E12;
-  --bg-elevated: #16181F;
-  --card-bg: linear-gradient(180deg, rgba(32, 35, 44, 0.92) 0%, rgba(22, 24, 31, 0.96) 100%);
-  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
-  --glass-bg: rgba(28, 31, 40, 0.72);
-  --glass-bg-strong: rgba(24, 26, 34, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --text: #F7F8FA;
-  --text-secondary: #98A0B3;
-  --text-muted: #6C7486;
+  color-scheme: dark;
+  --bg: #070910;
+  --text: #F7F9FC;
+  --text-secondary: rgba(214, 222, 240, 0.72);
+  --text-muted: rgba(168, 180, 204, 0.56);
+
+  /* T-Bank signature luminous yellow */
   --accent: #FFDD2D;
-  --accent-text: #141200;
-  --ios-blue: #3B82F6;
-  --up: #30D158;
-  --down: #FF453A;
-  --divider: rgba(255, 255, 255, 0.06);
-  --input-bg: rgba(255, 255, 255, 0.07);
-  --scroll-thumb: rgba(255, 255, 255, 0.28);
+  --accent-strong: #FFE65C;
+  --accent-text: #151200;
+  --ios-blue: #4DA3FF;
+  --up: #34D96A;
+  --up-bg: rgba(48, 209, 88, 0.16);
+  --up-border: rgba(52, 217, 106, 0.28);
+  --down: #FF5C58;
+  --down-bg: rgba(255, 69, 58, 0.16);
+  --down-border: rgba(255, 92, 88, 0.28);
+  --flat-bg: rgba(255, 255, 255, 0.07);
+
+  /* True Liquid Glass tokens (dark) */
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.095) 0%,
+    rgba(255, 255, 255, 0.038) 55%,
+    rgba(255, 255, 255, 0.062) 100%
+  );
+  --glass-card-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  --glass-surface: rgba(24, 29, 44, 0.48);
+  --glass-surface-strong: rgba(18, 22, 34, 0.62);
+  --glass-chrome-bg: linear-gradient(
+    180deg,
+    rgba(10, 13, 22, 0.74) 0%,
+    rgba(10, 13, 22, 0.42) 72%,
+    rgba(10, 13, 22, 0) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --dock-shadow: 0 20px 50px rgba(0, 0, 0, 0.56), 0 4px 16px rgba(0, 0, 0, 0.34);
+
+  --divider: rgba(255, 255, 255, 0.09);
+  --input-bg: rgba(255, 255, 255, 0.085);
+  --sheet-bg: rgba(18, 22, 34, 0.74);
+
+  /* Ambient Aurora Orbs (gives Liquid Glass real luminous depth to blur!) */
+  --orb-gold: radial-gradient(circle, rgba(255, 212, 42, 0.30) 0%, rgba(255, 180, 20, 0.06) 48%, transparent 72%);
+  --orb-blue: radial-gradient(circle, rgba(59, 130, 246, 0.34) 0%, rgba(99, 102, 241, 0.10) 50%, transparent 74%);
+  --orb-emerald: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, rgba(16, 185, 129, 0.06) 50%, transparent 72%);
+
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 :root[data-theme='light'] {
-  --bg: #F4F5F7;
-  --bg-elevated: #FFFFFF;
-  --card-bg: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
-  --card-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --card-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(15, 23, 42, 0.07);
-  --text: #111318;
-  --text-secondary: #5E6678;
-  --text-muted: #8A93A6;
+  color-scheme: light;
+  --bg: #EBF0F8;
+  --text: #0F141F;
+  --text-secondary: rgba(24, 34, 54, 0.68);
+  --text-muted: rgba(45, 58, 84, 0.50);
+
   --accent: #FFDD2D;
-  --accent-text: #141200;
+  --accent-strong: #FFD200;
+  --accent-text: #151200;
   --ios-blue: #007AFF;
-  --up: #16A34A;
-  --down: #E11D48;
-  --divider: rgba(15, 23, 42, 0.06);
-  --input-bg: rgba(15, 23, 42, 0.055);
-  --scroll-thumb: rgba(15, 23, 42, 0.22);
+  --up: #128A3F;
+  --up-bg: rgba(22, 163, 74, 0.13);
+  --up-border: rgba(22, 163, 74, 0.24);
+  --down: #D92338;
+  --down-bg: rgba(225, 29, 72, 0.12);
+  --down-border: rgba(225, 29, 72, 0.22);
+  --flat-bg: rgba(15, 23, 42, 0.06);
+
+  /* True Liquid Glass tokens (light) */
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.48) 55%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  --glass-card-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  --glass-surface: rgba(255, 255, 255, 0.58);
+  --glass-surface-strong: rgba(255, 255, 255, 0.66);
+  --glass-chrome-bg: linear-gradient(
+    180deg,
+    rgba(235, 240, 248, 0.82) 0%,
+    rgba(235, 240, 248, 0.45) 72%,
+    rgba(235, 240, 248, 0) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border-strong: rgba(255, 255, 255, 0.92);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --glass-shadow: 0 12px 32px rgba(20, 35, 68, 0.09), 0 2px 6px rgba(20, 35, 68, 0.05);
+  --dock-shadow: 0 18px 42px rgba(20, 35, 68, 0.16), 0 4px 12px rgba(20, 35, 68, 0.08);
+
+  --divider: rgba(15, 23, 42, 0.08);
+  --input-bg: rgba(255, 255, 255, 0.56);
+  --sheet-bg: rgba(244, 247, 253, 0.78);
+
+  --orb-gold: radial-gradient(circle, rgba(255, 212, 42, 0.42) 0%, rgba(255, 200, 60, 0.12) 48%, transparent 72%);
+  --orb-blue: radial-gradient(circle, rgba(96, 165, 250, 0.42) 0%, rgba(129, 140, 248, 0.14) 50%, transparent 74%);
+  --orb-emerald: radial-gradient(circle, rgba(45, 212, 191, 0.30) 0%, rgba(52, 211, 153, 0.10) 50%, transparent 72%);
 }
 
 *,
@@ -53,15 +123,6 @@
 *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Globally hide native OS scrollbars (trackBus design rule) */
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-*::-webkit-scrollbar {
-  display: none;
 }
 
 html,
@@ -89,7 +150,7 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== App Shell ==================== */
+/* ==================== App Shell & Ambient Luminous Canvas ==================== */
 
 .app-shell {
   position: relative;
@@ -103,98 +164,90 @@ button {
   overflow: hidden;
 }
 
-.app-main {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.screen-scroll-wrap {
-  flex: 1;
-  min-height: 0;
-  position: relative;
-}
-
-.screen-scroll {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.screen-content {
-  padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 108px);
-}
-
-/* ==================== In-App Liquid Glass Scrollbars ==================== */
-
-.inapp-scroll-y-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.inapp-scroll-y {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.inapp-scroll-track-y {
+.ambient-canvas {
   position: absolute;
-  top: calc(var(--safe-top) + 10px);
-  bottom: calc(var(--safe-bottom) + 96px);
-  right: 3px;
-  width: 4px;
+  inset: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s ease;
-  z-index: 30;
+  overflow: hidden;
+  z-index: 0;
 }
 
-.inapp-scroll-track-y.has-overflow.is-visible {
-  opacity: 1;
-}
-
-.inapp-scroll-thumb-y {
-  width: 100%;
+.ambient-orb {
+  position: absolute;
   border-radius: 999px;
-  background: var(--scroll-thumb);
+  filter: blur(42px);
   will-change: transform;
 }
 
-.inapp-scroll-x-wrap {
-  position: relative;
-  overflow: hidden;
+.orb-gold {
+  top: -110px;
+  right: -90px;
+  width: 340px;
+  height: 340px;
+  background: var(--orb-gold);
 }
 
-.inapp-scroll-x {
+.orb-blue {
+  top: 26%;
+  left: -130px;
+  width: 380px;
+  height: 380px;
+  background: var(--orb-blue);
+}
+
+.orb-emerald {
+  bottom: -90px;
+  right: -100px;
+  width: 360px;
+  height: 360px;
+  background: var(--orb-emerald);
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Native scrolling (OS/iOS native scrollbars preserved!) */
+.screen-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.native-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.native-scroll-x {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-.inapp-scroll-track-x {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 3px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.28s ease;
+/* Sticky Liquid Glass Top Header */
+.glass-top-chrome {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  padding: calc(var(--safe-top) + 10px) 16px 10px;
+  background: var(--glass-chrome-bg);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
 }
 
-.inapp-scroll-track-x.has-overflow.is-visible {
-  opacity: 1;
+.screen-content {
+  padding: 2px 16px calc(var(--safe-bottom) + 114px);
 }
 
-.inapp-scroll-thumb-x {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--scroll-thumb);
-  will-change: transform;
+.screen-content.top-pad-lg {
+  padding-top: calc(var(--safe-top) + 22px);
 }
 
 /* ==================== Top Bar & Typography ==================== */
@@ -204,11 +257,7 @@ button {
   align-items: center;
   justify-content: space-between;
   min-height: 40px;
-  margin-bottom: 10px;
-}
-
-.top-bar-spacer {
-  height: 16px;
+  gap: 8px;
 }
 
 .top-bar-actions {
@@ -218,15 +267,15 @@ button {
 }
 
 .page-title {
-  margin: 0 0 18px;
-  font-size: 32px;
-  line-height: 1.12;
+  margin: 4px 2px 18px;
+  font-size: 34px;
+  line-height: 1.08;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .section-block {
-  margin-bottom: 24px;
+  margin-bottom: 26px;
 }
 
 .section-header {
@@ -234,24 +283,25 @@ button {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
-  padding: 0 2px;
+  padding: 0 4px;
 }
 
 .section-title {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .section-badge {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   color: var(--accent-text);
-  background: var(--accent);
-  padding: 3px 9px;
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  padding: 4px 10px;
   border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(255, 221, 45, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .section-link {
@@ -260,65 +310,78 @@ button {
   color: var(--ios-blue);
   font-size: 14px;
   font-weight: 600;
-  padding: 4px 6px;
+  padding: 4px 8px;
   cursor: pointer;
 }
 
-.muted-caption {
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
+/* ==================== Liquid Glass Controls ==================== */
 
-/* ==================== Glass Controls ==================== */
-
-.country-pill {
+.country-pill,
+.glass-status-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   height: 38px;
-  padding: 4px 12px 4px 5px;
+  padding: 0 13px;
   border-radius: 999px;
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid var(--glass-border-strong);
   font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
+}
+
+.country-pill {
+  padding: 4px 13px 4px 5px;
   font-weight: 700;
-  box-shadow: var(--card-inset);
 }
 
 .country-pill.interactive {
   cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.country-pill.interactive:active {
+  transform: scale(0.95);
+}
+
+.pill-sub-dot {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 .glass-pill-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 16px;
+  height: 38px;
+  padding: 0 17px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--card-inset);
-  transition: transform 0.14s ease, opacity 0.14s ease;
+  box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
 }
 
 .glass-pill-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .glass-pill-btn.primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
   font-weight: 700;
+  box-shadow: 0 6px 20px rgba(255, 221, 45, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .glass-icon-btn {
@@ -328,28 +391,29 @@ button {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
   color: var(--text);
   cursor: pointer;
-  box-shadow: var(--card-inset);
-  transition: transform 0.14s ease, background 0.15s ease;
+  box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
 }
 
 .glass-icon-btn:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .glass-icon-btn.is-active {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 20px rgba(255, 221, 45, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .glass-icon-btn.is-spinning svg {
-  animation: spin 0.9s linear infinite;
+  animation: spin 0.85s linear infinite;
 }
 
 @keyframes spin {
@@ -363,11 +427,11 @@ button {
   align-items: center;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: var(--card-inset);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-surface);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  box-shadow: var(--glass-specular), 0 6px 20px rgba(0, 0, 0, 0.16);
   overflow: hidden;
 }
 
@@ -384,7 +448,7 @@ button {
 }
 
 .glass-group-btn:active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .glass-group-divider {
@@ -399,10 +463,14 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 14px;
+  height: 46px;
+  padding: 0 15px;
+  border-radius: 16px;
   background: var(--input-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: var(--text-secondary);
   margin-bottom: 14px;
 }
@@ -429,7 +497,7 @@ button {
 
 .search-clear {
   border: none;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(150, 160, 185, 0.24);
   color: var(--text);
   width: 22px;
   height: 22px;
@@ -439,47 +507,65 @@ button {
   cursor: pointer;
 }
 
-.chip-row-wrap {
-  margin: 0 -16px 14px;
-}
-
 .chip-row {
   display: flex;
   gap: 8px;
+  margin: 0 -16px 14px;
   padding: 2px 16px 10px;
 }
 
 .filter-chip {
   flex: 0 0 auto;
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 15px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
+  background: var(--glass-surface);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  box-shadow: var(--glass-specular);
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .filter-chip:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .filter-chip.is-active {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
-  border-color: transparent;
+  border-color: rgba(255, 255, 255, 0.45);
   font-weight: 700;
+  box-shadow: 0 6px 18px rgba(255, 221, 45, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
-/* ==================== Cards ==================== */
+/* ==================== Frosted Liquid Glass Cards ==================== */
 
 .card-stack {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
+}
+
+.rate-card,
+.bank-card,
+.archive-rate-card,
+.menu-row-card,
+.chart-card,
+.stat-tile,
+.converter-card,
+.glass-list-group,
+.best-summary-tile {
+  position: relative;
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 .rate-card {
@@ -489,20 +575,40 @@ button {
   gap: 12px;
   width: 100%;
   padding: 15px 16px;
-  border-radius: 22px;
-  border: none;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  border-radius: 24px;
   text-align: left;
+  overflow: hidden;
 }
 
-.rate-card.interactive {
+.rate-card::before,
+.bank-card::before,
+.chart-card::before,
+.best-summary-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 75% at 12% 0%,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0) 58%
+  );
+  pointer-events: none;
+}
+
+.rate-card.interactive,
+.archive-rate-card.interactive,
+.menu-row-card {
   cursor: pointer;
-  transition: transform 0.14s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
 }
 
-.rate-card.interactive:active {
-  transform: scale(0.985);
+.rate-card.interactive:active,
+.archive-rate-card.interactive:active,
+.menu-row-card:active {
+  transform: scale(0.982);
+  background: var(--glass-card-hover);
+  border-color: var(--glass-border-strong);
 }
 
 .rate-card-left {
@@ -510,6 +616,21 @@ button {
   align-items: center;
   gap: 13px;
   min-width: 0;
+}
+
+.icon-halo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+}
+
+.icon-halo.sm {
+  padding: 1.5px;
 }
 
 .rate-card-meta {
@@ -521,7 +642,7 @@ button {
 .rate-code {
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -542,40 +663,54 @@ button {
 }
 
 .rate-date {
-  font-size: 11.5px;
+  font-size: 11px;
+  font-weight: 500;
   color: var(--text-muted);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .rate-value {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
-.rate-delta {
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 3px;
+/* Tinted Frosted Delta Pills (T-Bank / iOS Stocks polish) */
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 5px;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.delta-up {
+.delta-pill.delta-up {
   color: var(--up);
+  background: var(--up-bg);
+  border: 1px solid var(--up-border);
 }
 
-.delta-down {
+.delta-pill.delta-down {
   color: var(--down);
+  background: var(--down-bg);
+  border: 1px solid var(--down-border);
 }
 
-.delta-flat {
+.delta-pill.delta-flat {
   color: var(--text-muted);
+  background: var(--flat-bg);
+  border: 1px solid transparent;
 }
 
 .flag-circle {
   border-radius: 999px;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  display: block;
 }
 
 .flag-fallback {
@@ -587,7 +722,6 @@ button {
   color: #FFFFFF;
   font-weight: 800;
   letter-spacing: -0.02em;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
 }
 
 .coin-avatar {
@@ -596,6 +730,7 @@ button {
   border-radius: 999px;
   object-fit: cover;
   flex-shrink: 0;
+  display: block;
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -613,11 +748,12 @@ button {
   font-weight: 800;
   color: #FFFFFF;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .coin-avatar-fallback {
-  background: linear-gradient(145deg, #F7931A, #D97706);
+  background: linear-gradient(145deg, #F7931A, #C25E00);
 }
 
 .crypto-right-wrap {
@@ -628,31 +764,85 @@ button {
 
 .star-icon-btn {
   border: none;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
-  padding: 6px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 999px;
   cursor: pointer;
+  transition: transform 0.14s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.star-icon-btn:active {
+  transform: scale(0.9);
 }
 
 .star-icon-btn.is-active {
   color: var(--accent);
+  background: rgba(255, 221, 45, 0.16);
 }
 
-/* ==================== Bank / Exchanger Cards ==================== */
+/* ==================== Best Rates Spotlight & Bank Cards ==================== */
+
+.best-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.best-summary-tile {
+  padding: 13px 14px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.best-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.best-summary-vals {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.best-pair {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--up);
+  line-height: 1.2;
+}
+
+.best-pair small {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 1px;
+}
 
 .bank-card {
   padding: 16px;
-  border-radius: 22px;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  border-radius: 24px;
+  overflow: hidden;
 }
 
 .bank-card-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 13px;
 }
 
 .bank-badge {
@@ -672,14 +862,16 @@ button {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .live-tag {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--up);
-  background: rgba(48, 209, 88, 0.14);
-  padding: 2px 7px;
+  background: var(--up-bg);
+  border: 1px solid var(--up-border);
+  padding: 2px 8px;
   border-radius: 999px;
 }
 
@@ -689,13 +881,13 @@ button {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .bank-rows {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
 .bank-row {
@@ -722,9 +914,7 @@ button {
 /* ==================== Converter ==================== */
 
 .converter-card {
-  border-radius: 24px;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  border-radius: 26px;
   overflow: hidden;
   margin-bottom: 14px;
 }
@@ -734,10 +924,10 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 16px;
+  padding: 16px;
   cursor: pointer;
   border-bottom: 1px solid var(--divider);
-  transition: background 0.15s ease;
+  transition: background 0.16s ease;
 }
 
 .converter-row:last-child {
@@ -745,7 +935,7 @@ button {
 }
 
 .converter-row.is-focused {
-  background: rgba(255, 221, 45, 0.08);
+  background: linear-gradient(90deg, rgba(255, 221, 45, 0.14) 0%, rgba(255, 221, 45, 0.05) 100%);
 }
 
 .converter-left {
@@ -773,9 +963,9 @@ button {
   border: none;
   background: transparent;
   text-align: right;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--text);
   outline: none;
   user-select: text;
@@ -793,48 +983,55 @@ button {
   gap: 8px;
 }
 
-/* ==================== More Menu & Archive / Chart / Settings ==================== */
+/* ==================== More Menu & Subpages ==================== */
 
 .menu-row-card {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 16px 18px;
-  border-radius: 20px;
-  border: none;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
-  cursor: pointer;
+  padding: 15px 16px;
+  border-radius: 22px;
   text-align: left;
-  transition: transform 0.14s ease;
-}
-
-.menu-row-card:active {
-  transform: scale(0.985);
 }
 
 .menu-row-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: rgba(255, 221, 45, 0.14);
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 221, 45, 0.24), rgba(255, 221, 45, 0.08));
+  border: 1px solid rgba(255, 221, 45, 0.28);
   color: var(--accent);
   flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 :root[data-theme='light'] .menu-row-icon {
-  background: rgba(255, 221, 45, 0.3);
-  color: #141200;
+  background: linear-gradient(145deg, rgba(255, 221, 45, 0.55), rgba(255, 221, 45, 0.26));
+  border-color: rgba(255, 200, 0, 0.45);
+  color: #151200;
+}
+
+.menu-row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .menu-row-label {
-  flex: 1;
   font-size: 16.5px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.menu-row-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
 }
 
 .menu-row-chevron {
@@ -847,10 +1044,7 @@ button {
   gap: 10px;
   width: 100%;
   padding: 14px 16px;
-  border-radius: 22px;
-  border: none;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  border-radius: 24px;
   text-align: left;
 }
 
@@ -887,30 +1081,29 @@ button {
 }
 
 .chart-card {
-  padding: 16px;
-  border-radius: 24px;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  padding: 17px;
+  border-radius: 26px;
   margin-bottom: 12px;
+  overflow: hidden;
 }
 
 .chart-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .chart-big-price {
-  font-size: 22px;
+  font-size: 23px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .chart-canvas-wrap {
-  height: 180px;
+  height: 186px;
   touch-action: none;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -920,6 +1113,10 @@ button {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.chart-glow-path {
+  filter: drop-shadow(0 0 8px rgba(255, 221, 45, 0.45));
 }
 
 .chart-loading {
@@ -934,10 +1131,8 @@ button {
 }
 
 .stat-tile {
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  padding: 15px 16px;
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -949,21 +1144,19 @@ button {
 }
 
 .stat-val {
-  font-size: 17px;
+  font-size: 17.5px;
   font-weight: 700;
 }
 
 .settings-section-title {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-secondary);
-  margin: 18px 4px 10px;
+  margin: 18px 6px 10px;
 }
 
 .glass-list-group {
-  border-radius: 22px;
-  background: var(--card-bg);
-  box-shadow: var(--card-inset), var(--card-shadow);
+  border-radius: 24px;
   overflow: hidden;
 }
 
@@ -1011,60 +1204,63 @@ button {
 
 .ios-switch {
   position: relative;
-  width: 50px;
-  height: 30px;
+  width: 52px;
+  height: 31px;
   border-radius: 999px;
-  border: none;
-  background: rgba(120, 120, 128, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(120, 128, 148, 0.34);
   padding: 2px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.22s ease;
   flex-shrink: 0;
 }
 
 .ios-switch.is-on {
   background: var(--up);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .ios-switch-thumb {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
   border-radius: 999px;
   background: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ios-switch.is-on .ios-switch-thumb {
-  transform: translateX(20px);
+  transform: translateX(21px);
 }
 
-/* ==================== Floating Liquid Glass Tab Bar ==================== */
+/* ==================== Floating iOS 26 Liquid Glass Tab Bar ==================== */
 
 .tabbar-dock {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(var(--safe-bottom) + 12px);
-  width: calc(100% - 24px);
-  max-width: 496px;
+  width: calc(100% - 22px);
+  max-width: 498px;
   z-index: 40;
   pointer-events: none;
 }
 
 .tabbar-glass {
   pointer-events: auto;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
   padding: 6px;
-  border-radius: 32px;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38), var(--card-inset);
+  border-radius: 34px;
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(42px) saturate(240%);
+  -webkit-backdrop-filter: blur(42px) saturate(240%);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--dock-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .tabbar-item {
@@ -1074,42 +1270,54 @@ button {
   justify-content: center;
   gap: 3px;
   padding: 7px 2px;
-  border: none;
-  border-radius: 26px;
+  border: 1px solid transparent;
+  border-radius: 28px;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
 }
 
 .tabbar-item:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
 }
 
 .tabbar-item.is-active {
-  background: rgba(255, 221, 45, 0.16);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 221, 45, 0.25) 0%,
+    rgba(255, 221, 45, 0.11) 100%
+  );
+  border-color: rgba(255, 221, 45, 0.34);
   color: var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px rgba(255, 221, 45, 0.16);
 }
 
 :root[data-theme='light'] .tabbar-item.is-active {
-  background: rgba(255, 221, 45, 0.34);
-  color: #141200;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 221, 45, 0.62) 0%,
+    rgba(255, 221, 45, 0.34) 100%
+  );
+  border-color: rgba(255, 195, 0, 0.45);
+  color: #151200;
 }
 
 .tabbar-label {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
+  letter-spacing: -0.01em;
 }
 
-/* ==================== Bottom Sheet (FavoritesSheet) ==================== */
+/* ==================== Frosted Liquid Glass Bottom Sheet ==================== */
 
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(4, 6, 12, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -1119,21 +1327,23 @@ button {
 .sheet-panel {
   width: 100%;
   max-width: 520px;
-  height: 82dvh;
-  border-radius: 28px 28px 0 0;
-  background: var(--bg-elevated);
-  border-top: 1px solid var(--glass-border);
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.5);
+  height: 83dvh;
+  border-radius: 32px 32px 0 0;
+  background: var(--sheet-bg);
+  backdrop-filter: blur(44px) saturate(220%);
+  -webkit-backdrop-filter: blur(44px) saturate(220%);
+  border-top: 1px solid var(--glass-border-strong);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   display: flex;
   flex-direction: column;
   padding: 0 16px calc(var(--safe-bottom) + 12px);
-  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes sheetUp {
   from {
-    transform: translateY(40px);
-    opacity: 0.7;
+    transform: translateY(44px);
+    opacity: 0.72;
   }
   to {
     transform: translateY(0);
@@ -1148,10 +1358,10 @@ button {
 }
 
 .sheet-handle {
-  width: 40px;
-  height: 4px;
+  width: 42px;
+  height: 4.5px;
   border-radius: 999px;
-  background: rgba(150, 158, 175, 0.4);
+  background: rgba(168, 180, 204, 0.42);
 }
 
 .sheet-header {
@@ -1163,17 +1373,19 @@ button {
 
 .sheet-title {
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .segmented-control {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  padding: 3px;
+  padding: 3.5px;
   border-radius: 999px;
   background: var(--input-bg);
+  border: 1px solid var(--glass-border);
   margin-bottom: 12px;
 }
 
@@ -1182,7 +1394,7 @@ button {
 }
 
 .seg-btn {
-  height: 34px;
+  height: 35px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -1190,13 +1402,14 @@ button {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .seg-btn.is-active {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
   font-weight: 700;
+  box-shadow: 0 4px 14px rgba(255, 221, 45, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .sheet-search {
@@ -1204,19 +1417,15 @@ button {
 }
 
 .sheet-section-label {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-secondary);
   margin: 4px 4px 10px;
 }
 
-.sheet-body-wrap {
+.sheet-body {
   flex: 1;
   min-height: 0;
-}
-
-.sheet-body {
-  height: 100%;
   padding-bottom: 12px;
 }
 
@@ -1284,7 +1493,7 @@ button {
 .skeleton-line {
   height: 14px;
   border-radius: 999px;
-  background: rgba(150, 158, 175, 0.16);
+  background: rgba(168, 180, 204, 0.18);
 }
 
 .skeleton-line.wide {
@@ -1298,14 +1507,14 @@ button {
 .toast-pill {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--safe-bottom) + 92px);
+  bottom: calc(var(--safe-bottom) + 96px);
   transform: translateX(-50%);
   padding: 10px 18px;
   border-radius: 999px;
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
   color: var(--accent-text);
   font-size: 13.5px;
   font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   z-index: 80;
 }

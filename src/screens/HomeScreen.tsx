@@ -8,7 +8,6 @@ import {
 } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { FlagIcon, RefreshIcon } from '../components/Icons';
-import { InAppScrollY } from '../components/InAppScroll';
 
 interface HomeScreenProps {
   rates: NbrbRate[];
@@ -41,14 +40,16 @@ export function HomeScreen({
     .filter((r): r is NbrbRate => Boolean(r));
 
   const visibleCrypto = crypto.filter((c) => favoriteCrypto.includes(c.symbol));
+  const rateDate = visibleRates[0]?.date ? formatShortDate(visibleRates[0].date) : null;
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
           <div className="country-pill" title="Беларусь (НБРБ)">
-            <FlagIcon code="BYN" size={28} />
+            <FlagIcon code="BYN" size={26} />
             <span>BY</span>
+            {rateDate && <span className="pill-sub-dot">· {rateDate}</span>}
           </div>
           <div className="top-bar-actions">
             <button
@@ -73,8 +74,10 @@ export function HomeScreen({
               Изменить
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Главная</h1>
 
         <section className="section-block">
@@ -93,7 +96,6 @@ export function HomeScreen({
               visibleRates.map((r) => {
                 const unitRate = r.rate / (r.scale || 1);
                 const unitDiff = r.diff / (r.scale || 1);
-                const decimals = unitRate < 0.1 ? 4 : 4;
                 const deltaClass =
                   unitDiff > 0 ? 'delta-up' : unitDiff < 0 ? 'delta-down' : 'delta-flat';
                 return (
@@ -107,7 +109,9 @@ export function HomeScreen({
                     }}
                   >
                     <div className="rate-card-left">
-                      <FlagIcon code={r.code} size={44} />
+                      <span className="icon-halo">
+                        <FlagIcon code={r.code} size={44} />
+                      </span>
                       <div className="rate-card-meta">
                         <span className="rate-code">{r.code}</span>
                         <span className="rate-subname">
@@ -118,9 +122,9 @@ export function HomeScreen({
                     <div className="rate-card-right">
                       <span className="rate-date">{formatShortDate(r.date)}</span>
                       <span className="rate-value tabular-nums">
-                        {formatNum(unitRate, decimals)} Br
+                        {formatNum(unitRate, 4)} Br
                       </span>
-                      <span className={`rate-delta tabular-nums ${deltaClass}`}>
+                      <span className={`delta-pill tabular-nums ${deltaClass}`}>
                         {formatDelta(unitDiff, 'Br', 4)}
                       </span>
                     </div>
@@ -154,6 +158,7 @@ export function HomeScreen({
                   : coin.change24h < 0
                     ? 'delta-down'
                     : 'delta-flat';
+              const dec = coin.price >= 100 ? 2 : 4;
               return (
                 <button
                   key={coin.id}
@@ -165,16 +170,18 @@ export function HomeScreen({
                   }}
                 >
                   <div className="rate-card-left">
-                    {coin.image ? (
-                      <img
-                        src={coin.image}
-                        alt={coin.symbol}
-                        className="coin-avatar"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
-                    )}
+                    <span className="icon-halo">
+                      {coin.image ? (
+                        <img
+                          src={coin.image}
+                          alt={coin.symbol}
+                          className="coin-avatar"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
+                      )}
+                    </span>
                     <div className="rate-card-meta">
                       <span className="rate-code">{coin.symbol}</span>
                       <span className="rate-subname">{coin.name}</span>
@@ -183,10 +190,10 @@ export function HomeScreen({
                   <div className="rate-card-right">
                     <span className="rate-date">{formatDateTime(cryptoUpdatedAt)}</span>
                     <span className="rate-value tabular-nums">
-                      {formatNum(coin.price, coin.price >= 100 ? 2 : 4)} $
+                      {formatNum(coin.price, dec)} $
                     </span>
-                    <span className={`rate-delta tabular-nums ${deltaClass}`}>
-                      {formatDelta(coin.change24h, '$', coin.price >= 100 ? 2 : 4)}
+                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
+                      {formatDelta(coin.change24h, '$', dec)}
                     </span>
                   </div>
                 </button>
@@ -195,6 +202,6 @@ export function HomeScreen({
           </div>
         </section>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }

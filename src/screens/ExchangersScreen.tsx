@@ -3,7 +3,6 @@ import type { BankRate } from '../types';
 import { formatNum } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
-import { InAppScrollX, InAppScrollY } from '../components/InAppScroll';
 
 interface ExchangersScreenProps {
   banks: BankRate[];
@@ -14,12 +13,12 @@ type SortKey = 'default' | 'usd-buy' | 'usd-sell' | 'eur-buy' | 'eur-sell' | 'ru
 
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'default', label: 'По умолчанию' },
-  { key: 'usd-buy', label: 'Лучшая покупка USD' },
-  { key: 'usd-sell', label: 'Лучшая продажа USD' },
-  { key: 'eur-buy', label: 'Лучшая покупка EUR' },
-  { key: 'eur-sell', label: 'Лучшая продажа EUR' },
-  { key: 'rub-buy', label: 'Лучшая покупка RUB' },
-  { key: 'rub-sell', label: 'Лучшая продажа RUB' },
+  { key: 'usd-buy', label: 'Покупка USD' },
+  { key: 'usd-sell', label: 'Продажа USD' },
+  { key: 'eur-buy', label: 'Покупка EUR' },
+  { key: 'eur-sell', label: 'Продажа EUR' },
+  { key: 'rub-buy', label: 'Покупка RUB' },
+  { key: 'rub-sell', label: 'Продажа RUB' },
 ];
 
 export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
@@ -62,10 +61,10 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
   }, [banks, query, sortBy]);
 
   return (
-    <InAppScrollY className="screen-scroll-wrap" scrollerClassName="screen-scroll">
-      <div className="screen-content">
-        <header className="top-bar">
-          <div />
+    <div className="screen-scroll native-scroll">
+      <header className="glass-top-chrome">
+        <div className="top-bar">
+          <span className="glass-status-chip">Минск · {banks.length || '—'} банков</span>
           <button
             type="button"
             className={`glass-icon-btn ${showFilters || sortBy !== 'default' ? 'is-active' : ''}`}
@@ -77,9 +76,44 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
           >
             <FilterIcon size={19} />
           </button>
-        </header>
+        </div>
+      </header>
 
+      <div className="screen-content">
         <h1 className="page-title">Обменники</h1>
+
+        {best && (
+          <div className="best-summary-grid">
+            <div className="best-summary-tile">
+              <div className="best-summary-head">
+                <FlagIcon code="USD" size={18} />
+                <span>Лучший USD</span>
+              </div>
+              <div className="best-summary-vals tabular-nums">
+                <span className="best-pair">
+                  <small>сдать</small> {formatNum(best.usdBuy, 3)}
+                </span>
+                <span className="best-pair">
+                  <small>купить</small> {formatNum(best.usdSell, 3)}
+                </span>
+              </div>
+            </div>
+            <div className="best-summary-tile">
+              <div className="best-summary-head">
+                <FlagIcon code="EUR" size={18} />
+                <span>Лучший EUR</span>
+              </div>
+              <div className="best-summary-vals tabular-nums">
+                <span className="best-pair">
+                  <small>сдать</small> {formatNum(best.eurBuy, 3)}
+                </span>
+                <span className="best-pair">
+                  <small>купить</small> {formatNum(best.eurSell, 3)}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="search-field">
           <SearchIcon size={17} />
@@ -103,7 +137,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
         </div>
 
         {showFilters && (
-          <InAppScrollX className="chip-row-wrap" scrollerClassName="chip-row">
+          <div className="chip-row native-scroll-x">
             {SORT_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
@@ -117,7 +151,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                 {opt.label}
               </button>
             ))}
-          </InAppScrollX>
+          </div>
         )}
 
         <div className="card-stack">
@@ -206,6 +240,6 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
           )}
         </div>
       </div>
-    </InAppScrollY>
+    </div>
   );
 }
