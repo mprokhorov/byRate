@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { NbrbRate } from '../types';
 import { formatNum, getCurrencyDisplayName } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
@@ -10,10 +10,41 @@ interface ConverterScreenProps {
   onOpenEditor: () => void;
 }
 
+function formatEditableNumber(val: number): string {
+  if (!Number.isFinite(val) || val === 0) return '';
+  const decimals = val >= 100 ? 2 : 4;
+  return String(Number(val.toFixed(decimals))).replace('.', ',');
+}
+
+function sanitizeDecimalInput(value: string): string {
+  const cleaned = value.replace(/[^0-9.,]/g, '');
+  let hasSep = false;
+  let out = '';
+  for (const ch of cleaned) {
+    if (ch === '.' || ch === ',') {
+      if (hasSep) continue;
+      hasSep = true;
+      out += ch;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterScreenProps) {
-  const [activeCode, setActiveCode] = useState<string>('USD');
-  const [rawInput, setRawInput] = useState<string>('100');
+  // True source of conversion so focusing another currency row NEVER mutates or transfers values
+  const [sourceCode, setSourceCode] = useState<string>('USD');
+  const [sourceAmount, setSourceAmount] = useState<number>(100);
+  // Focused row & live typed text (null when focused row hasn't been edited yet)
+  const [focusedCode, setFocusedCode] = useState<string>('USD');
+  const [editText, setEditText] = useState<string | null>('100');
   const [toast, setToast] = useState<string | null>(null);
+  const justFocusedRef = useRef(false);
+
+  const activeFocusedCode = currencies.includes(focusedCode)
+    ? focusedCode
+    : (currencies[0] ?? 'USD');
 
   const unitInByn = useMemo(() => {
     const map = new Map<string, number>();
@@ -24,28 +55,56 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
     return map;
   }, [rates]);
 
-  const numericAmount = useMemo(() => {
-    const cleaned = rawInput.replace(/\s+/g, '').replace(',', '.');
-    const parsed = Number.parseFloat(cleaned);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  }, [rawInput]);
-
   const bynAmount = useMemo(() => {
-    const factor = unitInByn.get(activeCode) ?? 1;
-    return numericAmount * factor;
-  }, [numericAmount, activeCode, unitInByn]);
+    const factor = unitInByn.get(sourceCode) ?? 1;
+    return sourceAmount * factor;
+  }, [sourceAmount, sourceCode, unitInByn]);
+
+  const handleFocus = (code: string, input: HTMLInputElement) => {
+    justFocusedRef.current = true;
+    if (code !== activeFocusedCode) {
+      triggerHaptic('selection');
+      setFocusedCode(code);
+      setEditText(null);
+    } else if (editText === '0') {
+      setEditText('');
+    }
+    requestAnimationFrame(() => {
+      input.select();
+    });
+  };
 
   const handleInputChange = (code: string, value: string) => {
-    const sanitized = value.replace(/[^0-9.,]/g, '');
-    setActiveCode(code);
-    setRawInput(sanitized);
+    justFocusedRef.current = false;
+    const sanitized = sanitizeDecimalInput(value);
+    setFocusedCode(code);
+    setEditText(sanitized);
+    setSourceCode(code);
+    const parsed = Number.parseFloat(sanitized.replace(',', '.'));
+    setSourceAmount(Number.isFinite(parsed) && parsed >= 0 ? parsed : 0);
+  };
+
+  const handleQuickAmount = (preset: number) => {
+    triggerHaptic('selection');
+    setFocusedCode(activeFocusedCode);
+    setSourceCode(activeFocusedCode);
+    setSourceAmount(preset);
+    setEditText(String(preset));
+  };
+
+  const handleReset = () => {
+    triggerHaptic('light');
+    setFocusedCode(activeFocusedCode);
+    setSourceCode(activeFocusedCode);
+    setSourceAmount(0);
+    setEditText('');
   };
 
   const handleShare = async () => {
     triggerHaptic('light');
     const lines = currencies.map((code) => {
       const rate = unitInByn.get(code) ?? 1;
-      const val = code === activeCode ? numericAmount : bynAmount / rate;
+      const val = code === sourceCode ? sourceAmount : bynAmount / rate;
       return `${code}: ${formatNum(val, 2)}`;
     });
     const text = `Конвертация byRate (НБРБ):\n${lines.join('\n')}`;
@@ -101,11 +160,14 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
         <div className="converter-layout">
           <div className="converter-card">
             {currencies.map((code) => {
-              const isActive = code === activeCode;
+              const isFocused = code === activeFocusedCode;
               const rate = unitInByn.get(code) ?? 1;
-              const converted = bynAmount / rate;
-              const displayValue = isActive
-                ? rawInput
+              const converted = code === sourceCode ? sourceAmount : bynAmount / rate;
+
+              const displayValue = isFocused
+                ? editText !== null
+                  ? editText
+                  : formatEditableNumber(converted)
                 : converted === 0
                   ? '0'
                   : formatNum(converted, converted >= 100 ? 2 : 4);
@@ -113,14 +175,7 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
               return (
                 <label
                   key={code}
-                  className={`converter-row ${isActive ? 'is-focused' : ''}`}
-                  onClick={() => {
-                    if (!isActive) {
-                      triggerHaptic('selection');
-                      setActiveCode(code);
-                      setRawInput(converted > 0 ? String(Number(converted.toFixed(2))) : '');
-                    }
-                  }}
+                  className={`converter-row ${isFocused ? 'is-focused' : ''}`}
                 >
                   <div className="converter-left">
                     <FlagIcon code={code} size={38} />
@@ -136,10 +191,12 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
                       className="converter-input tabular-nums"
                       value={displayValue}
                       placeholder="0"
-                      onFocus={(e) => {
-                        setActiveCode(code);
-                        if (rawInput === '0') setRawInput('');
-                        e.currentTarget.select();
+                      onFocus={(e) => handleFocus(code, e.currentTarget)}
+                      onMouseUp={(e) => {
+                        if (justFocusedRef.current) {
+                          e.preventDefault();
+                          justFocusedRef.current = false;
+                        }
                       }}
                       onChange={(e) => handleInputChange(code, e.target.value)}
                       aria-label={`Сумма в ${code}`}
@@ -152,28 +209,28 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
 
           <div className="converter-aside">
             <div className="zen-outline-card">
-              <div className="aside-title">Быстрая сумма ({activeCode})</div>
+              <div className="aside-title">Быстрая сумма ({activeFocusedCode})</div>
               <div className="quick-amounts">
-                {[10, 50, 100, 250, 500, 1000].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    className={`filter-chip tabular-nums ${rawInput === String(preset) ? 'is-active' : ''}`}
-                    onClick={() => {
-                      triggerHaptic('selection');
-                      setRawInput(String(preset));
-                    }}
-                  >
-                    {preset}
-                  </button>
-                ))}
+                {[10, 50, 100, 250, 500, 1000].map((preset) => {
+                  const isActivePreset =
+                    sourceCode === activeFocusedCode &&
+                    sourceAmount === preset &&
+                    editText === String(preset);
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      className={`filter-chip tabular-nums ${isActivePreset ? 'is-active' : ''}`}
+                      onClick={() => handleQuickAmount(preset)}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   className="filter-chip"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setRawInput('0');
-                  }}
+                  onClick={handleReset}
                 >
                   Сброс
                 </button>

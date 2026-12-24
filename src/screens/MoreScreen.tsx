@@ -392,6 +392,33 @@ function ChartView({
   const [points, setPoints] = useState<ChartPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const [chartSize, setChartSize] = useState<{ width: number; height: number }>({
+    width: 600,
+    height: 220,
+  });
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nextW = Math.round(rect.width);
+        const nextH = Math.round(rect.height);
+        setChartSize((prev) =>
+          prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }
+        );
+      }
+    };
+
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const curRate = useMemo(
     () => rates.find((r) => r.code === selectedCode) || rates.find((r) => r.code === 'USD'),
@@ -438,31 +465,42 @@ function ChartView({
   const isUp = (stats?.diff ?? 0) >= 0;
   const strokeColor = isUp ? '#43B85A' : '#EB443B';
 
-  const svgW = 460;
-  const svgH = 200;
-  const padY = 18;
+  const svgW = Math.max(200, chartSize.width);
+  const svgH = Math.max(160, chartSize.height);
+  const padLeft = 8;
+  const padRight = 56;
+  const padTop = 18;
+  const padBottom = 18;
+  const plotW = Math.max(60, svgW - padLeft - padRight);
+  const plotH = Math.max(60, svgH - padTop - padBottom);
 
-  const { linePath, areaPath, activeCoords } = useMemo(() => {
+  const { linePath, areaPath, activeCoords, gridLevels } = useMemo(() => {
     if (points.length < 2 || !stats) {
-      return { linePath: '', areaPath: '', activeCoords: null };
+      return { linePath: '', areaPath: '', activeCoords: null, gridLevels: [] };
     }
     const span = Math.max(stats.max - stats.min, 0.0001);
     const coords = points.map((p, idx) => {
-      const x = (idx / (points.length - 1)) * svgW;
-      const y = svgH - padY - ((p.rate - stats.min) / span) * (svgH - padY * 2);
+      const x = padLeft + (idx / (points.length - 1)) * plotW;
+      const y = padTop + (1 - (p.rate - stats.min) / span) * plotH;
       return { x, y };
     });
     const line = coords
       .map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
       .join(' ');
-    const area = `${line} L${svgW},${svgH} L0,${svgH} Z`;
+    const baseY = padTop + plotH;
+    const area = `${line} L${(padLeft + plotW).toFixed(1)},${baseY.toFixed(1)} L${padLeft.toFixed(1)},${baseY.toFixed(1)} Z`;
     const idx = activeIndex !== null ? activeIndex : coords.length - 1;
-    return { linePath: line, areaPath: area, activeCoords: coords[idx] || null };
-  }, [points, stats, activeIndex]);
+    const levels = [0, 0.5, 1].map((t) => ({
+      y: padTop + t * plotH,
+      value: stats.max - t * (stats.max - stats.min),
+    }));
+    return { linePath: line, areaPath: area, activeCoords: coords[idx] || null, gridLevels: levels };
+  }, [points, stats, activeIndex, plotW, plotH]);
 
   const handlePointer = (clientX: number, rect: DOMRect) => {
     if (points.length < 2) return;
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const relX = clientX - rect.left - padLeft;
+    const ratio = Math.max(0, Math.min(1, relX / plotW));
     const idx = Math.round(ratio * (points.length - 1));
     if (idx !== activeIndex) {
       setActiveIndex(idx);
@@ -545,10 +583,11 @@ function ChartView({
           </div>
 
           <div
+            ref={canvasRef}
             className="chart-canvas-wrap"
             onPointerDown={(e) => handlePointer(e.clientX, e.currentTarget.getBoundingClientRect())}
             onPointerMove={(e) => {
-              if (e.buttons === 1 || e.pointerType === 'touch') {
+              if (e.pointerType === 'mouse' || e.buttons === 1 || e.pointerType === 'touch') {
                 handlePointer(e.clientX, e.currentTarget.getBoundingClientRect());
               }
             }}
@@ -561,33 +600,43 @@ function ChartView({
             ) : (
               <svg
                 key={`${selectedCode}-${days}`}
+                width={svgW}
+                height={svgH}
                 viewBox={`0 0 ${svgW} ${svgH}`}
                 className="chart-svg"
-                preserveAspectRatio="none"
               >
                 <defs>
                   <linearGradient id="zenChartArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={strokeColor} stopOpacity="0.24" />
+                    <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />
                     <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
-                {[0.2, 0.5, 0.8].map((t) => (
-                  <line
-                    key={t}
-                    x1={0}
-                    y1={svgH * t}
-                    x2={svgW}
-                    y2={svgH * t}
-                    stroke="var(--chart-grid)"
-                    strokeDasharray="3 4"
-                  />
+                {gridLevels.map((lvl, i) => (
+                  <g key={i}>
+                    <line
+                      x1={padLeft}
+                      y1={lvl.y}
+                      x2={padLeft + plotW}
+                      y2={lvl.y}
+                      stroke="var(--chart-grid)"
+                      strokeDasharray="3 5"
+                    />
+                    <text
+                      x={svgW - 2}
+                      y={lvl.y + 3.5}
+                      textAnchor="end"
+                      className="chart-axis-label"
+                    >
+                      {formatNum(lvl.value, 4)}
+                    </text>
+                  </g>
                 ))}
                 <path d={areaPath} fill="url(#zenChartArea)" className="chart-area-fade" />
                 <path
                   d={linePath}
                   fill="none"
                   stroke={strokeColor}
-                  strokeWidth="2.5"
+                  strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   pathLength={1}
@@ -597,16 +646,17 @@ function ChartView({
                   <>
                     <line
                       x1={activeCoords.x}
-                      y1={0}
+                      y1={padTop - 6}
                       x2={activeCoords.x}
-                      y2={svgH}
+                      y2={padTop + plotH}
                       stroke="var(--text-muted)"
+                      strokeWidth="1"
                       strokeDasharray="3 3"
                     />
                     <circle
                       cx={activeCoords.x}
                       cy={activeCoords.y}
-                      r="8"
+                      r="9"
                       fill={strokeColor}
                       opacity="0.22"
                     />
@@ -615,7 +665,7 @@ function ChartView({
                       cy={activeCoords.y}
                       r="4.5"
                       fill={strokeColor}
-                      stroke="var(--bg)"
+                      stroke="var(--surface)"
                       strokeWidth="2"
                     />
                   </>
