@@ -1,5 +1,5 @@
 export const CURRENCY_SYMBOLS: Record<string, string> = {
-  BYN: 'Br',
+  BYN: 'BYN',
   USD: '$',
   EUR: '€',
   RUB: '₽',
@@ -118,15 +118,16 @@ export function formatNum(value: number, maxDecimals = 4, minDecimals = 0): stri
   return frac ? `${intFormatted},${frac}` : intFormatted;
 }
 
-export function formatDelta(value: number, suffix: string, maxDecimals = 4): string {
+export function formatDelta(value: number, suffix = '', maxDecimals = 4): string {
+  const tail = suffix ? ` ${suffix}` : '';
   if (!Number.isFinite(value) || Math.abs(value) < 1e-6) {
-    return `0 ${suffix}`;
+    return `0${tail}`;
   }
   const decimals = Math.abs(value) < 0.0001 ? 5 : maxDecimals;
   const formatted = formatNum(Math.abs(value), decimals);
-  if (formatted === '0') return `0 ${suffix}`;
+  if (formatted === '0') return `0${tail}`;
   const sign = value > 0 ? '+' : '−';
-  return `${sign}${formatted} ${suffix}`;
+  return `${sign}${formatted}${tail}`;
 }
 
 export function formatShortDate(isoDate: string): string {

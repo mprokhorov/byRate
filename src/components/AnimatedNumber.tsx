@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatNum } from '../utils/format';
 
 interface AnimatedNumberProps {
   value: number;
   decimals?: number;
   minDecimals?: number;
-  suffix?: string;
+  suffix?: ReactNode;
   duration?: number;
   className?: string;
 }
@@ -58,7 +58,7 @@ export function AnimatedNumber({
   return (
     <span className={`tabular-nums ${className}`.trim()}>
       {formatNum(display, decimals, minDecimals)}
-      {suffix ? ` ${suffix}` : ''}
+      {typeof suffix === 'string' ? (suffix ? ` ${suffix}` : '') : suffix}
     </span>
   );
 }

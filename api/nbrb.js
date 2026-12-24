@@ -25,12 +25,12 @@ async function fetchJson(url) {
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
 
   const action = String(req.query.action || 'rates');
 
   try {
     if (action === 'dynamics') {
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
       const curId = Number(req.query.curId || 431);
       const days = Math.min(365, Math.max(7, Number(req.query.days || 30)));
       const now = new Date();
@@ -59,6 +59,12 @@ export default async function handler(req, res) {
     const minskNow = new Date(Date.now() + 3 * 3600 * 1000);
     const todayIso = formatIsoDate(minskNow);
     const tomorrowIso = addDays(todayIso, 1);
+
+    if (requestedDate && requestedDate < todayIso) {
+      res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
+    } else {
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=900');
+    }
 
     let targetDate = requestedDate || todayIso;
     let currentRates = null;

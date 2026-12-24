@@ -3,7 +3,7 @@ import type { BankRate } from '../types';
 import { formatNum } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
 import { useFlipList } from '../utils/transitions';
-import { BankLogo, FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
+import { BankLogo, BynSymbol, FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
 
 interface ExchangersScreenProps {
   banks: BankRate[];
@@ -97,10 +97,12 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.usdBuy, 3)} Br
+                  <small>сдать</small> {formatNum(best.usdBuy, 3)}
+                  <BynSymbol />
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.usdSell, 3)} Br
+                  <small>купить</small> {formatNum(best.usdSell, 3)}
+                  <BynSymbol />
                 </span>
               </div>
             </div>
@@ -111,10 +113,12 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.eurBuy, 3)} Br
+                  <small>сдать</small> {formatNum(best.eurBuy, 3)}
+                  <BynSymbol />
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.eurSell, 3)} Br
+                  <small>купить</small> {formatNum(best.eurSell, 3)}
+                  <BynSymbol />
                 </span>
               </div>
             </div>
@@ -201,7 +205,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.usd.buy === best.usdBuy ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.usd.buy, 3)} Br
+                      {formatNum(bank.usd.buy, 3)}
+                      <BynSymbol />
                     </span>
                     <FlagIcon code="USD" size={20} />
                     <span
@@ -209,7 +214,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.usd.sell === best.usdSell ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.usd.sell, 3)} Br
+                      {formatNum(bank.usd.sell, 3)}
+                      <BynSymbol />
                     </span>
                   </div>
 
@@ -219,7 +225,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.eur.buy === best.eurBuy ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.eur.buy, 3)} Br
+                      {formatNum(bank.eur.buy, 3)}
+                      <BynSymbol />
                     </span>
                     <FlagIcon code="EUR" size={20} />
                     <span
@@ -227,7 +234,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.eur.sell === best.eurSell ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.eur.sell, 3)} Br
+                      {formatNum(bank.eur.sell, 3)}
+                      <BynSymbol />
                     </span>
                   </div>
 
@@ -237,7 +245,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.rub.buy === best.rubBuy ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.rub.buy, 4)} Br
+                      {formatNum(bank.rub.buy, 4)}
+                      <BynSymbol />
                     </span>
                     <FlagIcon code="RUB" size={20} />
                     <span
@@ -245,7 +254,8 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                         best && bank.rub.sell === best.rubSell ? 'is-best' : ''
                       }`}
                     >
-                      {formatNum(bank.rub.sell, 4)} Br
+                      {formatNum(bank.rub.sell, 4)}
+                      <BynSymbol />
                     </span>
                   </div>
                 </div>

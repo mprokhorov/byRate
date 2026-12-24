@@ -7,7 +7,7 @@ import {
   getCurrencyDisplayName,
 } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
-import { FlagIcon, RefreshIcon, SettingsIcon } from '../components/Icons';
+import { BynSymbol, FlagIcon, RefreshIcon, SettingsIcon } from '../components/Icons';
 
 interface HomeScreenProps {
   rates: NbrbRate[];
@@ -127,10 +127,12 @@ export function HomeScreen({
                       </div>
                       <div className="rate-card-right">
                         <span className="rate-value tabular-nums">
-                          {formatNum(unitRate, 4)} Br
+                          {formatNum(unitRate, 4)}
+                          <BynSymbol />
                         </span>
                         <span className={`zen-delta tabular-nums ${deltaClass}`}>
-                          {formatDelta(unitDiff, 'Br', 4)}
+                          {formatDelta(unitDiff, '', 4)}
+                          <BynSymbol />
                         </span>
                       </div>
                     </div>

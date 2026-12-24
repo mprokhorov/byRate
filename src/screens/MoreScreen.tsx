@@ -22,6 +22,7 @@ import { triggerHaptic } from '../utils/haptics';
 import {
   ArchiveIcon,
   BackIcon,
+  BynSymbol,
   ChartLineIcon,
   ChevronRightIcon,
   FlagIcon,
@@ -32,6 +33,7 @@ import {
   StocksIcon,
 } from '../components/Icons';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { DatePickerSheet } from '../components/DatePickerSheet';
 import { SegmentedControl } from '../components/SegmentedControl';
 
 interface MoreScreenProps {
@@ -146,7 +148,7 @@ export function MoreScreen({
     { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', color: '#43B85A', icon: <RatesListIcon size={20} /> },
     { id: 'chart', label: 'График торгов', subtitle: 'Динамика за неделю, месяц и год', color: '#2F9BFF', icon: <ChartLineIcon size={20} /> },
     { id: 'commodities', label: 'Ресурсы', subtitle: 'Золото, серебро, нефть и газ', color: '#F59E0B', icon: <ResourcesIcon size={20} /> },
-    { id: 'archive', label: 'Архив валют', subtitle: 'Курсы на любую дату с 2016 года', color: '#8B5CF6', icon: <ArchiveIcon size={20} /> },
+    { id: 'archive', label: 'Архив валют', subtitle: 'Официальные курсы НБРБ на дату', color: '#8B5CF6', icon: <ArchiveIcon size={20} /> },
     { id: 'stocks', label: 'Акции', subtitle: 'Котировки мировых компаний', color: '#EB443B', icon: <StocksIcon size={20} /> },
     { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', color: '#52525B', icon: <SettingsIcon size={20} /> },
   ];
@@ -360,10 +362,12 @@ function AllRatesView({
                   </div>
                   <div className="rate-card-right">
                     <span className="rate-value tabular-nums">
-                      {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
+                      {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)}
+                      <BynSymbol />
                     </span>
                     <span className={`zen-delta tabular-nums ${deltaClass}`}>
-                      {formatDelta(r.diff, 'Br', 4)}
+                      {formatDelta(r.diff, '', 4)}
+                      <BynSymbol />
                     </span>
                   </div>
                 </div>
@@ -564,7 +568,12 @@ function ChartView({
             <div className="rate-card-right">
               <div className="chart-big-price">
                 {activePoint ? (
-                  <AnimatedNumber value={activePoint.rate} decimals={4} suffix="Br" duration={180} />
+                  <AnimatedNumber
+                    value={activePoint.rate}
+                    decimals={4}
+                    suffix={<BynSymbol />}
+                    duration={180}
+                  />
                 ) : (
                   '—'
                 )}
@@ -575,7 +584,8 @@ function ChartView({
                     stats.diff > 0 ? 'delta-up' : stats.diff < 0 ? 'delta-down' : 'delta-flat'
                   }`}
                 >
-                  {formatDelta(stats.diff, 'Br', 4)} ({stats.pct > 0 ? '+' : ''}
+                  {formatDelta(stats.diff, '', 4)}
+                  <BynSymbol /> ({stats.pct > 0 ? '+' : ''}
                   {formatNum(stats.pct, 2)}%)
                 </div>
               )}
@@ -686,11 +696,17 @@ function ChartView({
           <div className="stats-grid">
             <div className="zen-outline-card">
               <span className="stat-label">Минимум за период</span>
-              <span className="stat-val tabular-nums">{formatNum(stats.min, 4)} Br</span>
+              <span className="stat-val tabular-nums">
+                {formatNum(stats.min, 4)}
+                <BynSymbol />
+              </span>
             </div>
             <div className="zen-outline-card">
               <span className="stat-label">Максимум за период</span>
-              <span className="stat-val tabular-nums">{formatNum(stats.max, 4)} Br</span>
+              <span className="stat-val tabular-nums">
+                {formatNum(stats.max, 4)}
+                <BynSymbol />
+              </span>
             </div>
           </div>
         )}
@@ -726,13 +742,15 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
     if (quoteCurrency === 'USD') return 1;
     const usd = rates.find((r) => r.code === 'USD');
     const eur = rates.find((r) => r.code === 'EUR');
-    const usdInByn = usd ? usd.rate / (usd.scale || 1) : 3.015;
+    const usdInByn = usd ? usd.rate / (usd.scale || 1) : 3.0155;
     if (quoteCurrency === 'BYN') return usdInByn;
     const eurInByn = eur ? eur.rate / (eur.scale || 1) : 3.222;
     return usdInByn / eurInByn;
   }, [quoteCurrency, rates]);
 
-  const symbol = quoteCurrency === 'BYN' ? 'Br' : quoteCurrency === 'EUR' ? '€' : '$';
+  const symbolNode =
+    quoteCurrency === 'BYN' ? <BynSymbol /> : quoteCurrency === 'EUR' ? '€' : '$';
+  const symbolStr = quoteCurrency === 'EUR' ? '€' : '$';
 
   const cycleCurrency = () => {
     triggerHaptic('selection');
@@ -807,10 +825,22 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
                     </div>
                     <div className="rate-card-right">
                       <span className="rate-value">
-                        <AnimatedNumber value={price} decimals={2} suffix={symbol} duration={260} />
+                        <AnimatedNumber
+                          value={price}
+                          decimals={2}
+                          suffix={symbolNode}
+                          duration={260}
+                        />
                       </span>
                       <span className={`zen-delta tabular-nums ${deltaClass}`}>
-                        {formatDelta(diff, symbol, 2)}
+                        {quoteCurrency === 'BYN' ? (
+                          <>
+                            {formatDelta(diff, '', 2)}
+                            <BynSymbol />
+                          </>
+                        ) : (
+                          formatDelta(diff, symbolStr, 2)
+                        )}
                       </span>
                     </div>
                   </div>
@@ -825,9 +855,12 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
 }
 
 /* ==================== Subview 4: Архив валют ==================== */
+const ARCHIVE_MIN_DATE = '1995-03-29';
+
 function ArchiveView({ onBack }: { onBack: () => void }) {
   const today = getTodayIsoMinsk();
   const [date, setDate] = useState(today);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [archiveRates, setArchiveRates] = useState<NbrbRate[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -875,23 +908,18 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
               <span className="zen-header-sub">НБРБ на дату</span>
             </div>
           </div>
-          <label className="zen-outline-pill date-pill-label">
-            <span>{formatShortDate(date)}</span>
-            <input
-              type="date"
-              value={date}
-              max={today}
-              min="2016-07-01"
-              onChange={(e) => {
-                if (e.target.value) {
-                  triggerHaptic('selection');
-                  setDate(e.target.value);
-                }
-              }}
-              className="hidden-date-input"
-              aria-label="Выбрать дату архива"
-            />
-          </label>
+          <button
+            type="button"
+            className="zen-outline-pill date-pill-btn interactive"
+            onClick={() => {
+              triggerHaptic('selection');
+              setPickerOpen(true);
+            }}
+            aria-label="Выбрать дату архива"
+          >
+            <ArchiveIcon size={16} />
+            <span className="tabular-nums">{formatShortDate(date)}</span>
+          </button>
         </div>
       </header>
 
@@ -902,10 +930,14 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
               <div className="skeleton-line wide" />
               <div className="skeleton-line short" />
             </div>
+          ) : sorted.length === 0 ? (
+            <div className="empty-state">Нет данных НБРБ за выбранную дату</div>
           ) : (
             sorted.map((r) => {
               const deltaClass =
                 r.diff > 0 ? 'delta-up' : r.diff < 0 ? 'delta-down' : 'delta-flat';
+              const rateDecimals = r.rate >= 100 ? 2 : 4;
+              const diffDecimals = Math.abs(r.diff) >= 10 ? 2 : 4;
               return (
                 <div key={r.code} className="archive-rate-card">
                   <div className="archive-card-top">
@@ -921,10 +953,12 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
                     </div>
                     <div className="rate-card-right">
                       <span className="rate-value tabular-nums">
-                        {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
+                        {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, rateDecimals)}
+                        <BynSymbol />
                       </span>
                       <span className={`zen-delta tabular-nums ${deltaClass}`}>
-                        {formatDelta(r.diff, 'Br', 4)}
+                        {formatDelta(r.diff, '', diffDecimals)}
+                        <BynSymbol />
                       </span>
                     </div>
                   </div>
@@ -934,6 +968,15 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
           )}
         </div>
       </div>
+
+      <DatePickerSheet
+        open={pickerOpen}
+        value={date}
+        minDate={ARCHIVE_MIN_DATE}
+        maxDate={today}
+        onSelect={(next) => setDate(next)}
+        onClose={() => setPickerOpen(false)}
+      />
     </div>
   );
 }
