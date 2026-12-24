@@ -337,29 +337,6 @@ button {
   background: var(--up);
 }
 
-.sidebar-theme-btn {
-  height: 38px;
-  border-radius: 11px;
-  border: 1px solid var(--border-strong);
-  background: var(--surface-elevated);
-  color: var(--text);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease-fluid),
-    transform 0.4s var(--ease-spring-snappy);
-}
-
-.sidebar-theme-btn:hover {
-  background: var(--surface-hover);
-}
-
-.sidebar-theme-btn:active {
-  transform: scale(0.97);
-  transition: transform 0.08s var(--ease-press);
-}
-
 /* ==================== Motion: Screen Transitions & iOS Push/Pop Stack ==================== */
 
 .screen-transition {
@@ -1672,8 +1649,9 @@ button {
 }
 
 .tabbar-label {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 

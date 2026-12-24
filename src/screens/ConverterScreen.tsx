@@ -128,7 +128,7 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
         <div className="zen-header-inner">
           <div className="zen-header-left">
             <h1 className="zen-header-title">Конвертер</h1>
-            <span className="zen-header-sub">По курсу НБРБ</span>
+            <span className="zen-header-sub">Официальный курс</span>
           </div>
           <div className="top-bar-actions">
             <button

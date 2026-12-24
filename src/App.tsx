@@ -168,16 +168,10 @@ export function App() {
   const tabs: { id: MainTab; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'Главная', icon: <TabHomeIcon size={21} /> },
     { id: 'banks', label: 'Обменники', icon: <TabBanksIcon size={21} /> },
-    { id: 'crypto', label: 'Крипта', icon: <TabCryptoIcon size={21} /> },
+    { id: 'crypto', label: 'Криптовалюты', icon: <TabCryptoIcon size={21} /> },
     { id: 'converter', label: 'Конвертер', icon: <TabConverterIcon size={21} /> },
     { id: 'more', label: 'Ещё', icon: <TabMoreIcon size={21} /> },
   ];
-
-  const isDarkTheme =
-    settings.themeMode === 'dark' ||
-    (settings.themeMode === 'system' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   return (
     <div className="app-shell">
@@ -187,7 +181,7 @@ export function App() {
           <img src="./icons/icon.svg?v=2" alt="byRate" className="sidebar-logo" />
           <div className="sidebar-brand-text">
             <span className="sidebar-brand-name">byRate</span>
-            <span className="sidebar-brand-sub">Беларусь · НБРБ</span>
+            <span className="sidebar-brand-sub">Курсы валют</span>
           </div>
         </div>
 
@@ -214,24 +208,14 @@ export function App() {
           })}
         </nav>
 
-        <div className="sidebar-footer">
-          {nbrbDate && (
+        {nbrbDate && (
+          <div className="sidebar-footer">
             <div className="sidebar-date-chip">
               <span className="status-dot" />
-              <span>НБРБ на {formatShortDate(nbrbDate)}</span>
+              <span>Курсы на {formatShortDate(nbrbDate)}</span>
             </div>
-          )}
-          <button
-            type="button"
-            className="sidebar-theme-btn"
-            onClick={() => {
-              triggerHaptic('selection');
-              updateSettings({ themeMode: isDarkTheme ? 'light' : 'dark' });
-            }}
-          >
-            <span>{isDarkTheme ? 'Светлая тема' : 'Тёмная тема'}</span>
-          </button>
-        </div>
+          </div>
+        )}
       </aside>
 
       {/* Main Responsive Workspace */}

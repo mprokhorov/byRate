@@ -48,9 +48,7 @@ export function HomeScreen({
         <div className="zen-header-inner">
           <div className="zen-header-left">
             <h1 className="zen-header-title">Главная</h1>
-            <span className="zen-header-sub">
-              НБРБ{rateDate ? ` · ${rateDate}` : ''}
-            </span>
+            {rateDate && <span className="zen-header-sub">На {rateDate}</span>}
           </div>
           <div className="top-bar-actions">
             <button
@@ -151,7 +149,7 @@ export function HomeScreen({
 
         <section className="section-block">
           <div className="section-header">
-            <h2 className="section-title">Криптовалюта</h2>
+            <h2 className="section-title">Криптовалюты</h2>
             <button
               type="button"
               className="section-link"
@@ -160,7 +158,7 @@ export function HomeScreen({
                 onOpenCryptoTab();
               }}
             >
-              Все монеты
+              Все криптовалюты
             </button>
           </div>
 

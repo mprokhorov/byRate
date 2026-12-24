@@ -32,7 +32,7 @@ export function CryptoScreen({
       <header className="zen-header">
         <div className="zen-header-inner">
           <div className="zen-header-left">
-            <h1 className="zen-header-title">Криптовалюта</h1>
+            <h1 className="zen-header-title">Криптовалюты</h1>
             <span className="zen-header-sub">Обновлено {formatDateTime(updatedAt)}</span>
           </div>
         </div>
@@ -45,7 +45,7 @@ export function CryptoScreen({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск монеты (BTC, ETH, TON...)"
+            placeholder="Поиск криптовалюты (BTC, ETH, TON...)"
             aria-label="Поиск криптовалюты"
           />
           {query && (

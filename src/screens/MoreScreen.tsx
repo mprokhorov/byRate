@@ -145,10 +145,10 @@ export function MoreScreen({
     color: string;
     icon: React.ReactNode;
   }[] = [
-    { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', color: '#43B85A', icon: <RatesListIcon size={20} /> },
+    { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список официальных курсов', color: '#43B85A', icon: <RatesListIcon size={20} /> },
     { id: 'chart', label: 'График торгов', subtitle: 'Динамика за неделю, месяц и год', color: '#2F9BFF', icon: <ChartLineIcon size={20} /> },
     { id: 'commodities', label: 'Ресурсы', subtitle: 'Золото, серебро, нефть и газ', color: '#F59E0B', icon: <ResourcesIcon size={20} /> },
-    { id: 'archive', label: 'Архив валют', subtitle: 'Официальные курсы НБРБ на дату', color: '#8B5CF6', icon: <ArchiveIcon size={20} /> },
+    { id: 'archive', label: 'Архив валют', subtitle: 'История курсов на любую дату', color: '#8B5CF6', icon: <ArchiveIcon size={20} /> },
     { id: 'stocks', label: 'Акции', subtitle: 'Котировки мировых компаний', color: '#EB443B', icon: <StocksIcon size={20} /> },
     { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', color: '#52525B', icon: <SettingsIcon size={20} /> },
   ];
@@ -309,7 +309,7 @@ function AllRatesView({
             </button>
             <div className="zen-header-left">
               <h1 className="zen-header-title">Все курсы валют</h1>
-              <span className="zen-header-sub">НБРБ · {rates.length} валют</span>
+              <span className="zen-header-sub">{rates.length} валют</span>
             </div>
           </div>
         </div>
@@ -529,7 +529,6 @@ function ChartView({
             </button>
             <div className="zen-header-left">
               <h1 className="zen-header-title">График торгов</h1>
-              <span className="zen-header-sub">НБРБ / БВФБ</span>
             </div>
           </div>
         </div>
@@ -905,7 +904,7 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
             </button>
             <div className="zen-header-left">
               <h1 className="zen-header-title">Архив валют</h1>
-              <span className="zen-header-sub">НБРБ на дату</span>
+              <span className="zen-header-sub">Курсы на выбранную дату</span>
             </div>
           </div>
           <button
@@ -931,7 +930,7 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
               <div className="skeleton-line short" />
             </div>
           ) : sorted.length === 0 ? (
-            <div className="empty-state">Нет данных НБРБ за выбранную дату</div>
+            <div className="empty-state">Нет данных за выбранную дату</div>
           ) : (
             sorted.map((r) => {
               const deltaClass =
