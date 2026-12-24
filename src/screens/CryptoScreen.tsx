@@ -29,15 +29,16 @@ export function CryptoScreen({
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <span className="glass-status-chip">Обновлено: {formatDateTime(updatedAt)}</span>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-left">
+            <h1 className="zen-header-title">Криптовалюта</h1>
+            <span className="zen-header-sub">Обновлено {formatDateTime(updatedAt)}</span>
+          </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Криптовалюта</h1>
-
         <div className="search-field">
           <SearchIcon size={17} />
           <input
@@ -59,7 +60,7 @@ export function CryptoScreen({
           )}
         </div>
 
-        <div className="card-stack">
+        <div className="adaptive-grid cols-2">
           {filtered.map((coin, idx) => {
             const isFav = favoriteCrypto.includes(coin.symbol);
             const deltaClass =
@@ -72,11 +73,11 @@ export function CryptoScreen({
             return (
               <div
                 key={coin.id}
-                className="rate-card crypto-card stagger-card"
+                className="zen-card crypto-card stagger-card"
                 style={{ '--i': Math.min(idx, 10) } as React.CSSProperties}
               >
-                <div className="rate-card-left">
-                  <span className="icon-halo">
+                <div className="zen-card-row">
+                  <div className="rate-card-left">
                     {coin.image ? (
                       <img
                         src={coin.image}
@@ -87,35 +88,35 @@ export function CryptoScreen({
                     ) : (
                       <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
                     )}
-                  </span>
-                  <div className="rate-card-meta">
-                    <span className="rate-code">{coin.symbol}</span>
-                    <span className="rate-subname">{coin.name}</span>
+                    <div className="rate-card-meta">
+                      <span className="rate-code">{coin.symbol}</span>
+                      <span className="rate-subname">{coin.name}</span>
+                    </div>
                   </div>
-                </div>
 
-                <div className="crypto-right-wrap">
-                  <div className="rate-card-right">
-                    <span className="rate-value tabular-nums">
-                      {formatNum(coin.price, dec)} $
-                    </span>
-                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
-                      {formatDelta(coin.change24h, '$', dec)} (
-                      {coin.changePct24h > 0 ? '+' : ''}
-                      {formatNum(coin.changePct24h, 2)}%)
-                    </span>
+                  <div className="crypto-right-wrap">
+                    <div className="rate-card-right">
+                      <span className="rate-value tabular-nums">
+                        {formatNum(coin.price, dec)} $
+                      </span>
+                      <span className={`zen-delta tabular-nums ${deltaClass}`}>
+                        {formatDelta(coin.change24h, '$', dec)} (
+                        {coin.changePct24h > 0 ? '+' : ''}
+                        {formatNum(coin.changePct24h, 2)}%)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`star-icon-btn ${isFav ? 'is-active' : ''}`}
+                      onClick={() => {
+                        triggerHaptic('selection');
+                        onToggleFavorite(coin.symbol);
+                      }}
+                      aria-label={isFav ? 'Убрать с главной' : 'Добавить на главную'}
+                    >
+                      <StarIcon size={18} filled={isFav} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className={`star-icon-btn ${isFav ? 'is-active' : ''}`}
-                    onClick={() => {
-                      triggerHaptic('selection');
-                      onToggleFavorite(coin.symbol);
-                    }}
-                    aria-label={isFav ? 'Убрать с главной' : 'Добавить на главную'}
-                  >
-                    <StarIcon size={18} filled={isFav} />
-                  </button>
                 </div>
               </div>
             );

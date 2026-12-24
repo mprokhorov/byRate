@@ -31,6 +31,7 @@ import {
   SettingsIcon,
   StocksIcon,
 } from '../components/Icons';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { SegmentedControl } from '../components/SegmentedControl';
 
 interface MoreScreenProps {
@@ -64,11 +65,9 @@ export function MoreScreen({
   onOpenFavorites,
   lastUpdatedAt,
 }: MoreScreenProps) {
-  // Keep previous subpage mounted during iOS pop slide-out animation
   const [renderedSubpage, setRenderedSubpage] = useState<MoreSubpage>(subpage);
   const [subVisible, setSubVisible] = useState<boolean>(subpage !== null);
 
-  // Interactive edge-swipe back gesture (1:1 finger tracking like iOS UINavigationController)
   const [edgeSwipeX, setEdgeSwipeX] = useState(0);
   const [edgeSwiping, setEdgeSwiping] = useState(false);
   const edgeStart = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -114,9 +113,7 @@ export function MoreScreen({
       }
       if (dx > 8) setEdgeSwiping(true);
     }
-    if (dx > 0) {
-      setEdgeSwipeX(dx);
-    }
+    if (dx > 0) setEdgeSwipeX(dx);
   };
 
   const handleEdgeTouchEnd = () => {
@@ -139,22 +136,27 @@ export function MoreScreen({
     }
   };
 
-  const menuItems: { id: MoreSubpage; label: string; subtitle: string; icon: React.ReactNode }[] = [
-    { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', icon: <RatesListIcon size={21} /> },
-    { id: 'chart', label: 'График торгов', subtitle: 'Динамика за неделю, месяц и год', icon: <ChartLineIcon size={21} /> },
-    { id: 'commodities', label: 'Ресурсы', subtitle: 'Золото, серебро, нефть и газ', icon: <ResourcesIcon size={21} /> },
-    { id: 'archive', label: 'Архив валют', subtitle: 'Курсы на любую дату с 2016 года', icon: <ArchiveIcon size={21} /> },
-    { id: 'stocks', label: 'Акции', subtitle: 'Котировки мировых компаний', icon: <StocksIcon size={21} /> },
-    { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', icon: <SettingsIcon size={21} /> },
+  const menuItems: {
+    id: MoreSubpage;
+    label: string;
+    subtitle: string;
+    color: string;
+    icon: React.ReactNode;
+  }[] = [
+    { id: 'all-rates', label: 'Все курсы валют', subtitle: 'Полный список НБРБ', color: '#43B85A', icon: <RatesListIcon size={20} /> },
+    { id: 'chart', label: 'График торгов', subtitle: 'Динамика за неделю, месяц и год', color: '#2F9BFF', icon: <ChartLineIcon size={20} /> },
+    { id: 'commodities', label: 'Ресурсы', subtitle: 'Золото, серебро, нефть и газ', color: '#F59E0B', icon: <ResourcesIcon size={20} /> },
+    { id: 'archive', label: 'Архив валют', subtitle: 'Курсы на любую дату с 2016 года', color: '#8B5CF6', icon: <ArchiveIcon size={20} /> },
+    { id: 'stocks', label: 'Акции', subtitle: 'Котировки мировых компаний', color: '#EB443B', icon: <StocksIcon size={20} /> },
+    { id: 'settings', label: 'Настройки', subtitle: 'Тема, избранное, кэш и отклик', color: '#52525B', icon: <SettingsIcon size={20} /> },
   ];
 
   const swipeRatio = Math.min(1, edgeSwipeX / 360);
-  const rootParallax = subVisible ? -22 * (1 - swipeRatio) : 0;
-  const rootOpacity = subVisible ? 0.55 + 0.45 * swipeRatio : 1;
+  const rootParallax = subVisible ? -20 * (1 - swipeRatio) : 0;
+  const rootOpacity = subVisible ? 0.45 + 0.55 * swipeRatio : 1;
 
   return (
     <div className="nav-stack">
-      {/* Root Menu Layer (stays mounted with smooth iOS parallax behind pushed subpages) */}
       <div
         className={`nav-root-layer ${edgeSwiping ? 'is-swiping' : ''}`}
         style={{
@@ -164,10 +166,17 @@ export function MoreScreen({
         }}
       >
         <div className="screen-scroll native-scroll">
-          <div className="screen-content top-pad-lg">
-            <h1 className="page-title">Другое</h1>
+          <header className="zen-header">
+            <div className="zen-header-inner">
+              <div className="zen-header-left">
+                <h1 className="zen-header-title">Ещё</h1>
+                <span className="zen-header-sub">Аналитика, архив и настройки</span>
+              </div>
+            </div>
+          </header>
 
-            <div className="card-stack">
+          <div className="screen-content">
+            <div className="adaptive-grid cols-2">
               {menuItems.map((item, idx) => (
                 <button
                   key={item.id}
@@ -179,7 +188,9 @@ export function MoreScreen({
                     onNavigate(item.id);
                   }}
                 >
-                  <span className="menu-row-icon">{item.icon}</span>
+                  <span className="zen-cat-circle" style={{ background: item.color }}>
+                    {item.icon}
+                  </span>
                   <span className="menu-row-text">
                     <span className="menu-row-label">{item.label}</span>
                     <span className="menu-row-sub">{item.subtitle}</span>
@@ -194,7 +205,6 @@ export function MoreScreen({
         </div>
       </div>
 
-      {/* Pushed Subpage Layer (slides smoothly from right + supports left-edge swipe back) */}
       {renderedSubpage !== null && (
         <div
           className={`nav-sub-layer ${subVisible ? 'is-open' : ''} ${edgeSwiping ? 'is-swiping' : ''}`}
@@ -281,26 +291,29 @@ function AllRatesView({
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <button
-            type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
-          <span className="glass-status-chip">НБРБ · {rates.length} валют</span>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">Все курсы валют</h1>
+              <span className="zen-header-sub">НБРБ · {rates.length} валют</span>
+            </div>
+          </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Курсы валют</h1>
-
         <div className="search-field">
           <SearchIcon size={17} />
           <input
@@ -322,7 +335,7 @@ function AllRatesView({
           )}
         </div>
 
-        <div className="card-stack">
+        <div className="adaptive-grid cols-2">
           {sorted.map((r) => {
             const deltaClass =
               r.diff > 0 ? 'delta-up' : r.diff < 0 ? 'delta-down' : 'delta-flat';
@@ -342,16 +355,14 @@ function AllRatesView({
                 </div>
                 <div className="archive-card-bottom">
                   <div className="rate-card-left">
-                    <span className="icon-halo sm">
-                      <FlagIcon code={r.code} size={38} />
-                    </span>
+                    <FlagIcon code={r.code} size={36} />
                     <span className="rate-code">{r.code}</span>
                   </div>
                   <div className="rate-card-right">
                     <span className="rate-value tabular-nums">
                       {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
                     </span>
-                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
+                    <span className={`zen-delta tabular-nums ${deltaClass}`}>
                       {formatDelta(r.diff, 'Br', 4)}
                     </span>
                   </div>
@@ -424,8 +435,11 @@ function ChartView({
       ? points[activeIndex]
       : points[points.length - 1] || null;
 
-  const svgW = 320;
-  const svgH = 180;
+  const isUp = (stats?.diff ?? 0) >= 0;
+  const strokeColor = isUp ? '#43B85A' : '#EB443B';
+
+  const svgW = 460;
+  const svgH = 200;
   const padY = 18;
 
   const { linePath, areaPath, activeCoords } = useMemo(() => {
@@ -457,26 +471,29 @@ function ChartView({
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <button
-            type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
-          <span className="section-badge">НБРБ / БВФБ</span>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">График торгов</h1>
+              <span className="zen-header-sub">НБРБ / БВФБ</span>
+            </div>
+          </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">График торгов</h1>
-
         <div className="chip-row native-scroll-x">
           {CHART_CURRENCIES.map((code) => (
             <button
@@ -496,9 +513,7 @@ function ChartView({
         <div className="chart-card">
           <div className="chart-card-head">
             <div className="rate-card-left">
-              <span className="icon-halo sm">
-                <FlagIcon code={selectedCode} size={36} />
-              </span>
+              <FlagIcon code={selectedCode} size={36} />
               <div>
                 <div className="rate-code">
                   {curRate?.scale || 1} {selectedCode}
@@ -509,12 +524,16 @@ function ChartView({
               </div>
             </div>
             <div className="rate-card-right">
-              <div className="chart-big-price tabular-nums">
-                {activePoint ? `${formatNum(activePoint.rate, 4)} Br` : '—'}
+              <div className="chart-big-price">
+                {activePoint ? (
+                  <AnimatedNumber value={activePoint.rate} decimals={4} suffix="Br" duration={180} />
+                ) : (
+                  '—'
+                )}
               </div>
               {stats && (
                 <div
-                  className={`delta-pill tabular-nums ${
+                  className={`zen-delta tabular-nums ${
                     stats.diff > 0 ? 'delta-up' : stats.diff < 0 ? 'delta-down' : 'delta-flat'
                   }`}
                 >
@@ -547,10 +566,9 @@ function ChartView({
                 preserveAspectRatio="none"
               >
                 <defs>
-                  <linearGradient id="byrateArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#FFDD2D" stopOpacity="0.42" />
-                    <stop offset="65%" stopColor="#FFDD2D" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="#FFDD2D" stopOpacity="0.0" />
+                  <linearGradient id="zenChartArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={strokeColor} stopOpacity="0.24" />
+                    <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
                 {[0.2, 0.5, 0.8].map((t) => (
@@ -560,20 +578,20 @@ function ChartView({
                     y1={svgH * t}
                     x2={svgW}
                     y2={svgH * t}
-                    stroke="rgba(155,165,185,0.12)"
-                    strokeDasharray="4 4"
+                    stroke="var(--chart-grid)"
+                    strokeDasharray="3 4"
                   />
                 ))}
-                <path d={areaPath} fill="url(#byrateArea)" className="chart-area-fade" />
+                <path d={areaPath} fill="url(#zenChartArea)" className="chart-area-fade" />
                 <path
                   d={linePath}
                   fill="none"
-                  stroke="#FFDD2D"
-                  strokeWidth="2.8"
+                  stroke={strokeColor}
+                  strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   pathLength={1}
-                  className="chart-glow-path chart-line-draw"
+                  className="chart-line-draw"
                 />
                 {activeCoords && (
                   <>
@@ -582,21 +600,22 @@ function ChartView({
                       y1={0}
                       x2={activeCoords.x}
                       y2={svgH}
-                      stroke="rgba(255,221,45,0.45)"
+                      stroke="var(--text-muted)"
                       strokeDasharray="3 3"
                     />
                     <circle
                       cx={activeCoords.x}
                       cy={activeCoords.y}
-                      r="9"
-                      fill="rgba(255,221,45,0.22)"
+                      r="8"
+                      fill={strokeColor}
+                      opacity="0.22"
                     />
                     <circle
                       cx={activeCoords.x}
                       cy={activeCoords.y}
-                      r="4.8"
-                      fill="#FFDD2D"
-                      stroke="#0B0D14"
+                      r="4.5"
+                      fill={strokeColor}
+                      stroke="var(--bg)"
                       strokeWidth="2"
                     />
                   </>
@@ -615,12 +634,12 @@ function ChartView({
 
         {stats && (
           <div className="stats-grid">
-            <div className="stat-tile">
-              <span className="stat-label">Минимум</span>
+            <div className="zen-outline-card">
+              <span className="stat-label">Минимум за период</span>
               <span className="stat-val tabular-nums">{formatNum(stats.min, 4)} Br</span>
             </div>
-            <div className="stat-tile">
-              <span className="stat-label">Максимум</span>
+            <div className="zen-outline-card">
+              <span className="stat-label">Максимум за период</span>
               <span className="stat-val tabular-nums">{formatNum(stats.max, 4)} Br</span>
             </div>
           </div>
@@ -672,37 +691,41 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">Ресурсы</h1>
+              <span className="zen-header-sub">Металлы и энергоносители</span>
+            </div>
+          </div>
           <button
             type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
-          <button
-            type="button"
-            className="country-pill interactive"
+            className="zen-outline-pill interactive"
             onClick={cycleCurrency}
             title="Переключить валюту отображения"
           >
-            <FlagIcon code={quoteCurrency} size={24} />
+            <FlagIcon code={quoteCurrency} size={20} />
             <span>{quoteCurrency}</span>
           </button>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Ресурсы</h1>
-
-        <div className="card-stack">
+        <div className="adaptive-grid cols-2">
           {loading && items.length === 0 ? (
-            <div className="rate-card skeleton-card">
+            <div className="zen-card skeleton-card">
               <div className="skeleton-line wide" />
               <div className="skeleton-line short" />
             </div>
@@ -715,31 +738,31 @@ function CommoditiesView({ rates, onBack }: { rates: NbrbRate[]; onBack: () => v
               return (
                 <div
                   key={item.symbol}
-                  className="rate-card stagger-card"
+                  className="zen-card stagger-card"
                   style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
                 >
-                  <div className="rate-card-left">
-                    <div
-                      className="commodity-badge"
-                      style={{
-                        background: `linear-gradient(145deg, ${item.accent}, color-mix(in srgb, ${item.accent} 58%, #000))`,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {item.code?.slice(0, 3) || item.name.slice(0, 2)}
+                  <div className="zen-card-row">
+                    <div className="rate-card-left">
+                      <div
+                        className="commodity-badge"
+                        style={{ background: item.accent }}
+                        aria-hidden="true"
+                      >
+                        {item.code?.slice(0, 3) || item.name.slice(0, 2)}
+                      </div>
+                      <div className="rate-card-meta">
+                        <span className="rate-code">{item.name}</span>
+                        <span className="rate-subname">{item.ruName || item.unit}</span>
+                      </div>
                     </div>
-                    <div className="rate-card-meta">
-                      <span className="rate-code">{item.name}</span>
-                      <span className="rate-subname">{item.ruName || item.unit}</span>
+                    <div className="rate-card-right">
+                      <span className="rate-value">
+                        <AnimatedNumber value={price} decimals={2} suffix={symbol} duration={260} />
+                      </span>
+                      <span className={`zen-delta tabular-nums ${deltaClass}`}>
+                        {formatDelta(diff, symbol, 2)}
+                      </span>
                     </div>
-                  </div>
-                  <div className="rate-card-right">
-                    <span className="rate-value tabular-nums">
-                      {formatNum(price, 2)} {symbol}
-                    </span>
-                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
-                      {formatDelta(diff, symbol, 2)}
-                    </span>
                   </div>
                 </div>
               );
@@ -783,20 +806,26 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <button
-            type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
-          <label className="glass-pill-btn date-pill-label">
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">Архив валют</h1>
+              <span className="zen-header-sub">НБРБ на дату</span>
+            </div>
+          </div>
+          <label className="zen-outline-pill date-pill-label">
             <span>{formatShortDate(date)}</span>
             <input
               type="date"
@@ -817,11 +846,9 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Архив валют</h1>
-
-        <div key={date} className="card-stack tab-content-fade">
+        <div key={date} className="adaptive-grid cols-2 tab-content-fade">
           {loading ? (
-            <div className="rate-card skeleton-card">
+            <div className="zen-card skeleton-card">
               <div className="skeleton-line wide" />
               <div className="skeleton-line short" />
             </div>
@@ -839,16 +866,14 @@ function ArchiveView({ onBack }: { onBack: () => void }) {
                   </div>
                   <div className="archive-card-bottom">
                     <div className="rate-card-left">
-                      <span className="icon-halo sm">
-                        <FlagIcon code={r.code} size={38} />
-                      </span>
+                      <FlagIcon code={r.code} size={36} />
                       <span className="rate-code">{r.code}</span>
                     </div>
                     <div className="rate-card-right">
                       <span className="rate-value tabular-nums">
                         {r.scale} {getCurrencySymbol(r.code)} = {formatNum(r.rate, 4)} Br
                       </span>
-                      <span className={`delta-pill tabular-nums ${deltaClass}`}>
+                      <span className={`zen-delta tabular-nums ${deltaClass}`}>
                         {formatDelta(r.diff, 'Br', 4)}
                       </span>
                     </div>
@@ -896,26 +921,29 @@ function StocksView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <button
-            type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
-          <span className="glass-status-chip">NASDAQ · NYSE</span>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">Акции</h1>
+              <span className="zen-header-sub">NASDAQ · NYSE</span>
+            </div>
+          </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Акции</h1>
-
         <div className="search-field">
           <SearchIcon size={17} />
           <input
@@ -937,9 +965,9 @@ function StocksView({ onBack }: { onBack: () => void }) {
           )}
         </div>
 
-        <div className="card-stack">
+        <div className="adaptive-grid cols-2">
           {loading && items.length === 0 ? (
-            <div className="rate-card skeleton-card">
+            <div className="zen-card skeleton-card">
               <div className="skeleton-line wide" />
               <div className="skeleton-line short" />
             </div>
@@ -950,31 +978,31 @@ function StocksView({ onBack }: { onBack: () => void }) {
               return (
                 <div
                   key={stock.symbol}
-                  className="rate-card stagger-card"
+                  className="zen-card stagger-card"
                   style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
                 >
-                  <div className="rate-card-left">
-                    <div
-                      className="stock-badge"
-                      style={{
-                        background: `linear-gradient(145deg, ${stock.accent}, color-mix(in srgb, ${stock.accent} 55%, #000))`,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {stock.symbol.slice(0, 4)}
+                  <div className="zen-card-row">
+                    <div className="rate-card-left">
+                      <div
+                        className="stock-badge"
+                        style={{ background: stock.accent }}
+                        aria-hidden="true"
+                      >
+                        {stock.symbol.slice(0, 4)}
+                      </div>
+                      <div className="rate-card-meta">
+                        <span className="rate-code">{stock.symbol}</span>
+                        <span className="rate-subname">{stock.name}</span>
+                      </div>
                     </div>
-                    <div className="rate-card-meta">
-                      <span className="rate-code">{stock.symbol}</span>
-                      <span className="rate-subname">{stock.name}</span>
+                    <div className="rate-card-right">
+                      <span className="rate-value tabular-nums">
+                        {formatNum(stock.price, 2)} $
+                      </span>
+                      <span className={`zen-delta tabular-nums ${deltaClass}`}>
+                        {formatDelta(stock.diff, '$', 2)}
+                      </span>
                     </div>
-                  </div>
-                  <div className="rate-card-right">
-                    <span className="rate-value tabular-nums">
-                      {formatNum(stock.price, 2)} $
-                    </span>
-                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
-                      {formatDelta(stock.diff, '$', 2)}
-                    </span>
                   </div>
                 </div>
               );
@@ -1010,27 +1038,31 @@ function SettingsView({
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <button
-            type="button"
-            className="glass-icon-btn"
-            onClick={() => {
-              triggerHaptic('light');
-              onBack();
-            }}
-            aria-label="Назад"
-          >
-            <BackIcon size={20} />
-          </button>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-nav-left">
+            <button
+              type="button"
+              className="zen-icon-btn"
+              onClick={() => {
+                triggerHaptic('light');
+                onBack();
+              }}
+              aria-label="Назад"
+            >
+              <BackIcon size={20} />
+            </button>
+            <div className="zen-header-left">
+              <h1 className="zen-header-title">Настройки</h1>
+              <span className="zen-header-sub">Оформление и данные</span>
+            </div>
+          </div>
         </div>
       </header>
 
-      <div className="screen-content">
-        <h1 className="page-title">Настройки</h1>
-
+      <div className="screen-content narrow-content">
         <div className="settings-section-title">Основные</div>
-        <div className="glass-list-group">
+        <div className="zen-list-group">
           <div className="settings-row">
             <div>
               <div className="settings-label">Страна</div>
@@ -1085,7 +1117,7 @@ function SettingsView({
         </div>
 
         <div className="settings-section-title">Офлайн и данные</div>
-        <div className="glass-list-group">
+        <div className="zen-list-group">
           <div className="settings-row">
             <div>
               <div className="settings-label">Последнее обновление курсов</div>

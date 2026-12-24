@@ -1,18 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E212B" />
-      <stop offset="100%" stop-color="#0D0E12" />
+    <linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#1A1A1E" />
+      <stop offset="100%" stop-color="#0D0D0F" />
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFE64D" />
-      <stop offset="100%" stop-color="#FFCA00" />
+    <linearGradient id="coral" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D93229" />
+      <stop offset="100%" stop-color="#FF5B52" />
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2EAD4B" />
+      <stop offset="100%" stop-color="#52D669" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)" />
-  <rect x="20" y="20" width="472" height="472" rx="98" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
-  <path d="M112 332 L192 254 L258 302 L392 164" fill="none" stroke="url(#accent)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M324 164 H392 V232" fill="none" stroke="url(#accent)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="112" cy="332" r="18" fill="#FFDD2D" />
-  <text x="116" y="182" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="82" font-weight="800" letter-spacing="-2">BY</text>
+  <rect width="512" height="512" fill="url(#bg)" />
+  <!-- Minimalist editorial fintech bars + rising pulse curve -->
+  <rect x="116" y="294" width="46" height="104" rx="23" fill="#2A2A30" />
+  <rect x="190" y="236" width="46" height="162" rx="23" fill="#35353D" />
+  <rect x="264" y="264" width="46" height="134" rx="23" fill="url(#mint)" />
+  <rect x="338" y="138" width="46" height="260" rx="23" fill="url(#coral)" />
+  <!-- Crisp rising trend accent dot -->
+  <circle cx="361" cy="112" r="14" fill="#FF6B63" />
 </svg>

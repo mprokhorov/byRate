@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { NbrbRate } from '../types';
 import { formatNum, getCurrencyDisplayName } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
-import { EditIcon, FlagIcon, ShareIcon } from '../components/Icons';
+import { FlagIcon, SettingsIcon, ShareIcon } from '../components/Icons';
 
 interface ConverterScreenProps {
   rates: NbrbRate[];
@@ -65,112 +65,121 @@ export function ConverterScreen({ rates, currencies, onOpenEditor }: ConverterSc
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <span className="glass-status-chip">По курсу НБРБ</span>
-          <div className="glass-pill-group">
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-left">
+            <h1 className="zen-header-title">Конвертер</h1>
+            <span className="zen-header-sub">По курсу НБРБ</span>
+          </div>
+          <div className="top-bar-actions">
             <button
               type="button"
-              className="glass-group-btn"
+              className="zen-icon-btn"
               onClick={() => {
                 triggerHaptic('selection');
                 onOpenEditor();
               }}
-              aria-label="Изменить список валют"
+              aria-label="Настроить список валют"
+              title="Настроить список валют"
             >
-              <EditIcon size={18} />
+              <SettingsIcon size={19} />
             </button>
-            <div className="glass-group-divider" />
             <button
               type="button"
-              className="glass-group-btn"
+              className="zen-icon-btn"
               onClick={handleShare}
               aria-label="Поделиться расчётом"
+              title="Поделиться"
             >
-              <ShareIcon size={18} />
+              <ShareIcon size={19} />
             </button>
           </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Конвертер валют</h1>
+        <div className="converter-layout">
+          <div className="converter-card">
+            {currencies.map((code) => {
+              const isActive = code === activeCode;
+              const rate = unitInByn.get(code) ?? 1;
+              const converted = bynAmount / rate;
+              const displayValue = isActive
+                ? rawInput
+                : converted === 0
+                  ? '0'
+                  : formatNum(converted, converted >= 100 ? 2 : 4);
 
-        <div className="converter-card">
-          {currencies.map((code) => {
-            const isActive = code === activeCode;
-            const rate = unitInByn.get(code) ?? 1;
-            const converted = bynAmount / rate;
-            const displayValue = isActive
-              ? rawInput
-              : converted === 0
-                ? '0'
-                : formatNum(converted, converted >= 100 ? 2 : 4);
-
-            return (
-              <label
-                key={code}
-                className={`converter-row ${isActive ? 'is-focused' : ''}`}
-                onClick={() => {
-                  if (!isActive) {
-                    triggerHaptic('selection');
-                    setActiveCode(code);
-                    setRawInput(converted > 0 ? String(Number(converted.toFixed(2))) : '');
-                  }
-                }}
-              >
-                <div className="converter-left">
-                  <span className="icon-halo">
-                    <FlagIcon code={code} size={42} />
-                  </span>
-                  <span className="converter-code">{code}</span>
-                </div>
-                <div className="converter-right">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    className="converter-input tabular-nums"
-                    value={displayValue}
-                    placeholder="0"
-                    onFocus={(e) => {
+              return (
+                <label
+                  key={code}
+                  className={`converter-row ${isActive ? 'is-focused' : ''}`}
+                  onClick={() => {
+                    if (!isActive) {
+                      triggerHaptic('selection');
                       setActiveCode(code);
-                      if (rawInput === '0') setRawInput('');
-                      e.currentTarget.select();
-                    }}
-                    onChange={(e) => handleInputChange(code, e.target.value)}
-                    aria-label={`Сумма в ${code}`}
-                  />
-                  <span className="converter-name">{getCurrencyDisplayName(code)}</span>
-                </div>
-              </label>
-            );
-          })}
-        </div>
+                      setRawInput(converted > 0 ? String(Number(converted.toFixed(2))) : '');
+                    }
+                  }}
+                >
+                  <div className="converter-left">
+                    <FlagIcon code={code} size={38} />
+                    <div className="converter-meta">
+                      <span className="converter-code">{code}</span>
+                      <span className="converter-name">{getCurrencyDisplayName(code)}</span>
+                    </div>
+                  </div>
+                  <div className="converter-right">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="converter-input tabular-nums"
+                      value={displayValue}
+                      placeholder="0"
+                      onFocus={(e) => {
+                        setActiveCode(code);
+                        if (rawInput === '0') setRawInput('');
+                        e.currentTarget.select();
+                      }}
+                      onChange={(e) => handleInputChange(code, e.target.value)}
+                      aria-label={`Сумма в ${code}`}
+                    />
+                  </div>
+                </label>
+              );
+            })}
+          </div>
 
-        <div className="quick-amounts">
-          {[10, 50, 100, 500, 1000].map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              className="filter-chip tabular-nums"
-              onClick={() => {
-                triggerHaptic('selection');
-                setRawInput(String(preset));
-              }}
-            >
-              {preset}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="filter-chip"
-            onClick={() => {
-              triggerHaptic('light');
-              setRawInput('0');
-            }}
-          >
-            Сброс
-          </button>
+          <div className="converter-aside">
+            <div className="zen-outline-card">
+              <div className="aside-title">Быстрая сумма ({activeCode})</div>
+              <div className="quick-amounts">
+                {[10, 50, 100, 250, 500, 1000].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={`filter-chip tabular-nums ${rawInput === String(preset) ? 'is-active' : ''}`}
+                    onClick={() => {
+                      triggerHaptic('selection');
+                      setRawInput(String(preset));
+                    }}
+                  >
+                    {preset}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="filter-chip"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setRawInput('0');
+                  }}
+                >
+                  Сброс
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         {toast && <div className="toast-pill">{toast}</div>}

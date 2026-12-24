@@ -1,14 +1,14 @@
-const SHELL_CACHE = 'byrate-shell-v6';
+const SHELL_CACHE = 'byrate-shell-v7';
 const API_CACHE = 'byrate-api-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest?v=1',
-  './icons/icon.svg?v=1',
-  './icons/icon-192.png?v=1',
-  './icons/icon-512.png?v=1',
-  './apple-touch-icon.png?v=1',
+  './manifest.webmanifest?v=2',
+  './icons/icon.svg?v=2',
+  './icons/icon-192.png?v=2',
+  './icons/icon-512.png?v=2',
+  './apple-touch-icon.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
@@ -41,7 +41,6 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // API requests: network-first with cache fallback for offline resilience
   if (url.pathname.startsWith('/api/') || url.hostname === 'api.nbrb.by') {
     event.respondWith(
       fetch(request)
@@ -57,7 +56,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets & navigation: stale-while-revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(request).then((cached) => {

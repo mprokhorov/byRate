@@ -7,7 +7,7 @@ import {
   getCurrencyDisplayName,
 } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
-import { FlagIcon, RefreshIcon } from '../components/Icons';
+import { FlagIcon, RefreshIcon, SettingsIcon } from '../components/Icons';
 
 interface HomeScreenProps {
   rates: NbrbRate[];
@@ -44,51 +44,56 @@ export function HomeScreen({
 
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <div className="country-pill" title="Беларусь (НБРБ)">
-            <FlagIcon code="BYN" size={26} />
-            <span>BY</span>
-            {rateDate && <span className="pill-sub-dot">· {rateDate}</span>}
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-left">
+            <h1 className="zen-header-title">Главная</h1>
+            <span className="zen-header-sub">
+              НБРБ{rateDate ? ` · ${rateDate}` : ''}
+            </span>
           </div>
           <div className="top-bar-actions">
             <button
               type="button"
-              className={`glass-icon-btn ${loading ? 'is-spinning' : ''}`}
+              className={`zen-icon-btn ${loading ? 'is-spinning' : ''}`}
               onClick={() => {
                 triggerHaptic('light');
                 onRefresh();
               }}
               aria-label="Обновить курсы"
+              title="Обновить"
             >
-              <RefreshIcon size={17} />
+              <RefreshIcon size={19} />
             </button>
             <button
               type="button"
-              className="glass-pill-btn"
+              className="zen-icon-btn"
               onClick={() => {
                 triggerHaptic('selection');
                 onOpenFavorites();
               }}
+              aria-label="Настроить избранное"
+              title="Настроить избранное"
             >
-              Изменить
+              <SettingsIcon size={19} />
             </button>
           </div>
         </div>
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Главная</h1>
-
         <section className="section-block">
           <div className="section-header">
             <h2 className="section-title">Курсы валют</h2>
-            <span className="section-badge">НБРБ</span>
+            <span className="zen-outline-tag">
+              <FlagIcon code="BYN" size={14} />
+              <span>Беларусь</span>
+            </span>
           </div>
 
-          <div className="card-stack">
+          <div className="adaptive-grid cols-3">
             {visibleRates.length === 0 ? (
-              <div className="rate-card skeleton-card">
+              <div className="zen-card skeleton-card">
                 <div className="skeleton-line wide" />
                 <div className="skeleton-line short" />
               </div>
@@ -98,36 +103,42 @@ export function HomeScreen({
                 const unitDiff = r.diff / (r.scale || 1);
                 const deltaClass =
                   unitDiff > 0 ? 'delta-up' : unitDiff < 0 ? 'delta-down' : 'delta-flat';
+                const barWidth = Math.min(100, Math.max(12, Math.abs(r.diffPct) * 32));
                 return (
                   <button
                     key={r.code}
                     type="button"
-                    className="rate-card interactive stagger-card"
+                    className="zen-card interactive stagger-card"
                     style={{ '--i': Math.min(idx, 8) } as React.CSSProperties}
                     onClick={() => {
                       triggerHaptic('selection');
                       onSelectCurrencyChart(r.code);
                     }}
                   >
-                    <div className="rate-card-left">
-                      <span className="icon-halo">
-                        <FlagIcon code={r.code} size={44} />
-                      </span>
-                      <div className="rate-card-meta">
-                        <span className="rate-code">{r.code}</span>
-                        <span className="rate-subname">
-                          {getCurrencyDisplayName(r.code, r.name)}
+                    <div className="zen-card-row">
+                      <div className="rate-card-left">
+                        <FlagIcon code={r.code} size={40} />
+                        <div className="rate-card-meta">
+                          <span className="rate-code">{r.code}</span>
+                          <span className="rate-subname">
+                            {getCurrencyDisplayName(r.code, r.name)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="rate-card-right">
+                        <span className="rate-value tabular-nums">
+                          {formatNum(unitRate, 4)} Br
+                        </span>
+                        <span className={`zen-delta tabular-nums ${deltaClass}`}>
+                          {formatDelta(unitDiff, 'Br', 4)}
                         </span>
                       </div>
                     </div>
-                    <div className="rate-card-right">
-                      <span className="rate-date">{formatShortDate(r.date)}</span>
-                      <span className="rate-value tabular-nums">
-                        {formatNum(unitRate, 4)} Br
-                      </span>
-                      <span className={`delta-pill tabular-nums ${deltaClass}`}>
-                        {formatDelta(unitDiff, 'Br', 4)}
-                      </span>
+                    <div className="zen-progress-track" aria-hidden="true">
+                      <div
+                        className={`zen-progress-fill ${deltaClass}`}
+                        style={{ width: `${barWidth}%` }}
+                      />
                     </div>
                   </button>
                 );
@@ -147,12 +158,12 @@ export function HomeScreen({
                 onOpenCryptoTab();
               }}
             >
-              Все
+              Все монеты
             </button>
           </div>
 
-          <div className="card-stack">
-            {visibleCrypto.map((coin) => {
+          <div className="adaptive-grid cols-3">
+            {visibleCrypto.map((coin, idx) => {
               const deltaClass =
                 coin.change24h > 0
                   ? 'delta-up'
@@ -160,18 +171,20 @@ export function HomeScreen({
                     ? 'delta-down'
                     : 'delta-flat';
               const dec = coin.price >= 100 ? 2 : 4;
+              const barWidth = Math.min(100, Math.max(14, Math.abs(coin.changePct24h) * 14));
               return (
                 <button
                   key={coin.id}
                   type="button"
-                  className="rate-card interactive"
+                  className="zen-card interactive stagger-card"
+                  style={{ '--i': Math.min(idx + 3, 8) } as React.CSSProperties}
                   onClick={() => {
                     triggerHaptic('selection');
                     onOpenCryptoTab();
                   }}
                 >
-                  <div className="rate-card-left">
-                    <span className="icon-halo">
+                  <div className="zen-card-row">
+                    <div className="rate-card-left">
                       {coin.image ? (
                         <img
                           src={coin.image}
@@ -182,20 +195,27 @@ export function HomeScreen({
                       ) : (
                         <div className="coin-avatar-fallback">{coin.symbol.slice(0, 3)}</div>
                       )}
-                    </span>
-                    <div className="rate-card-meta">
-                      <span className="rate-code">{coin.symbol}</span>
-                      <span className="rate-subname">{coin.name}</span>
+                      <div className="rate-card-meta">
+                        <span className="rate-code">{coin.symbol}</span>
+                        <span className="rate-subname">
+                          {coin.name} · {formatDateTime(cryptoUpdatedAt).slice(11)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="rate-card-right">
+                      <span className="rate-value tabular-nums">
+                        {formatNum(coin.price, dec)} $
+                      </span>
+                      <span className={`zen-delta tabular-nums ${deltaClass}`}>
+                        {formatDelta(coin.change24h, '$', dec)}
+                      </span>
                     </div>
                   </div>
-                  <div className="rate-card-right">
-                    <span className="rate-date">{formatDateTime(cryptoUpdatedAt)}</span>
-                    <span className="rate-value tabular-nums">
-                      {formatNum(coin.price, dec)} $
-                    </span>
-                    <span className={`delta-pill tabular-nums ${deltaClass}`}>
-                      {formatDelta(coin.change24h, '$', dec)}
-                    </span>
+                  <div className="zen-progress-track" aria-hidden="true">
+                    <div
+                      className={`zen-progress-fill ${deltaClass}`}
+                      style={{ width: `${barWidth}%` }}
+                    />
                   </div>
                 </button>
               );

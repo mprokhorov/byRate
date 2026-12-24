@@ -59,6 +59,15 @@ export function FavoritesSheet({
     return () => window.clearTimeout(timer);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   const allItems = useMemo(() => {
     const base = rates.map((r) => ({
       code: r.code,
@@ -175,7 +184,7 @@ export function FavoritesSheet({
             <h2 className="sheet-title">{title}</h2>
             <button
               type="button"
-              className="glass-pill-btn primary"
+              className="zen-primary-pill"
               onClick={() => {
                 triggerHaptic('light');
                 onClose();
@@ -219,7 +228,7 @@ export function FavoritesSheet({
         <div className="sheet-section-label">Курсы валют</div>
 
         <div className="sheet-body native-scroll">
-          <div key={tab} className="glass-list-group tab-content-fade">
+          <div key={tab} className="zen-list-group tab-content-fade">
             {filtered.length === 0 ? (
               <div className="empty-state">Ничего не найдено</div>
             ) : (
@@ -236,9 +245,7 @@ export function FavoritesSheet({
                     }}
                   >
                     <div className="fav-row-left">
-                      <span className="icon-halo sm">
-                        <FlagIcon code={item.code} size={30} />
-                      </span>
+                      <FlagIcon code={item.code} size={30} />
                       <div className="fav-row-text">
                         <span className="fav-row-name">{item.name}</span>
                         <span className="fav-row-code">{item.code}</span>

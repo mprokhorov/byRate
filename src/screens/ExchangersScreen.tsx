@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { BankRate } from '../types';
 import { formatNum } from '../utils/format';
 import { triggerHaptic } from '../utils/haptics';
+import { useFlipList } from '../utils/transitions';
 import { BankLogo, FilterIcon, FlagIcon, SearchIcon } from '../components/Icons';
 
 interface ExchangersScreenProps {
@@ -25,6 +26,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('default');
   const [showFilters, setShowFilters] = useState(false);
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   const best = useMemo(() => {
     if (banks.length === 0) return null;
@@ -60,14 +62,20 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
     }
   }, [banks, query, sortBy]);
 
+  // Smooth WAAPI FLIP animation when bank cards reorder on sort change
+  useFlipList(gridRef, `${sortBy}:${filtered.map((b) => b.id).join(',')}`);
+
   return (
     <div className="screen-scroll native-scroll">
-      <header className="glass-top-chrome">
-        <div className="top-bar">
-          <span className="glass-status-chip">Минск · {banks.length || '—'} банков</span>
+      <header className="zen-header">
+        <div className="zen-header-inner">
+          <div className="zen-header-left">
+            <h1 className="zen-header-title">Обменники</h1>
+            <span className="zen-header-sub">Минск · {banks.length || '—'} банков</span>
+          </div>
           <button
             type="button"
-            className={`glass-icon-btn ${showFilters || sortBy !== 'default' ? 'is-active' : ''}`}
+            className={`zen-icon-btn ${showFilters || sortBy !== 'default' ? 'is-active' : ''}`}
             onClick={() => {
               triggerHaptic('selection');
               setShowFilters((v) => !v);
@@ -80,35 +88,33 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
       </header>
 
       <div className="screen-content">
-        <h1 className="page-title">Обменники</h1>
-
         {best && (
           <div className="best-summary-grid">
-            <div className="best-summary-tile">
+            <div className="zen-outline-card">
               <div className="best-summary-head">
                 <FlagIcon code="USD" size={18} />
                 <span>Лучший USD</span>
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.usdBuy, 3)}
+                  <small>сдать</small> {formatNum(best.usdBuy, 3)} Br
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.usdSell, 3)}
+                  <small>купить</small> {formatNum(best.usdSell, 3)} Br
                 </span>
               </div>
             </div>
-            <div className="best-summary-tile">
+            <div className="zen-outline-card">
               <div className="best-summary-head">
                 <FlagIcon code="EUR" size={18} />
                 <span>Лучший EUR</span>
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.eurBuy, 3)}
+                  <small>сдать</small> {formatNum(best.eurBuy, 3)} Br
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.eurSell, 3)}
+                  <small>купить</small> {formatNum(best.eurSell, 3)} Br
                 </span>
               </div>
             </div>
@@ -156,9 +162,9 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
           </div>
         </div>
 
-        <div className="card-stack">
+        <div ref={gridRef} className="adaptive-grid cols-2">
           {loading && banks.length === 0 ? (
-            <div className="rate-card skeleton-card">
+            <div className="zen-card skeleton-card">
               <div className="skeleton-line wide" />
               <div className="skeleton-line short" />
             </div>
@@ -168,6 +174,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
             filtered.map((bank, idx) => (
               <article
                 key={bank.id}
+                data-flip-id={bank.id}
                 className="bank-card stagger-card"
                 style={{ '--i': Math.min(idx, 10) } as React.CSSProperties}
               >
@@ -177,7 +184,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                     name={bank.name}
                     short={bank.short}
                     accent={bank.accent}
-                    size={38}
+                    size={36}
                   />
                   <h3 className="bank-name">{bank.name}</h3>
                 </div>
@@ -196,7 +203,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                     >
                       {formatNum(bank.usd.buy, 3)} Br
                     </span>
-                    <FlagIcon code="USD" size={22} />
+                    <FlagIcon code="USD" size={20} />
                     <span
                       className={`bank-val right tabular-nums ${
                         best && bank.usd.sell === best.usdSell ? 'is-best' : ''
@@ -214,7 +221,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                     >
                       {formatNum(bank.eur.buy, 3)} Br
                     </span>
-                    <FlagIcon code="EUR" size={22} />
+                    <FlagIcon code="EUR" size={20} />
                     <span
                       className={`bank-val right tabular-nums ${
                         best && bank.eur.sell === best.eurSell ? 'is-best' : ''
@@ -232,7 +239,7 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
                     >
                       {formatNum(bank.rub.buy, 4)} Br
                     </span>
-                    <FlagIcon code="RUB" size={22} />
+                    <FlagIcon code="RUB" size={20} />
                     <span
                       className={`bank-val right tabular-nums ${
                         best && bank.rub.sell === best.rubSell ? 'is-best' : ''

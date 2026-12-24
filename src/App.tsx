@@ -8,7 +8,9 @@ import type {
   NbrbRate,
 } from './types';
 import { fetchBankRates, fetchCryptoRates, fetchNbrbRates } from './utils/api';
+import { formatShortDate } from './utils/format';
 import { setHapticsEnabled, triggerHaptic } from './utils/haptics';
+import { runViewTransition } from './utils/transitions';
 import {
   TabBanksIcon,
   TabConverterIcon,
@@ -52,6 +54,7 @@ export function App() {
   const [chartCurrency, setChartCurrency] = useState<string>('USD');
 
   const [nbrbRates, setNbrbRates] = useState<NbrbRate[]>([]);
+  const [nbrbDate, setNbrbDate] = useState<string | null>(null);
   const [nbrbUpdatedAt, setNbrbUpdatedAt] = useState<string | null>(null);
   const [banks, setBanks] = useState<BankRate[]>([]);
   const [crypto, setCrypto] = useState<CryptoCoin[]>([]);
@@ -60,7 +63,7 @@ export function App() {
 
   const [favSheetMode, setFavSheetMode] = useState<'home' | 'converter' | null>(null);
 
-  // Sync theme & iOS status bar color with trackBus-style cinematic cross-fade
+  // Sync theme & status bar color using native View Transitions API
   useEffect(() => {
     const applyTheme = (animate: boolean) => {
       const root = document.documentElement;
@@ -69,13 +72,17 @@ export function App() {
         (settings.themeMode === 'system' &&
           window.matchMedia('(prefers-color-scheme: dark)').matches);
       const nextTheme = dark ? 'dark' : 'light';
+      const apply = () => {
+        root.dataset.theme = nextTheme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#101012' : '#FFFFFF');
+      };
+
       if (animate && root.dataset.theme && root.dataset.theme !== nextTheme) {
-        root.classList.add('is-theme-switching');
-        window.setTimeout(() => root.classList.remove('is-theme-switching'), 380);
+        runViewTransition(apply, 'theme');
+      } else {
+        apply();
       }
-      root.dataset.theme = nextTheme;
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#070910' : '#EBF0F8');
     };
     applyTheme(true);
 
@@ -105,6 +112,7 @@ export function App() {
     await Promise.allSettled([
       fetchNbrbRates().then((res) => {
         setNbrbRates(res.rates || []);
+        setNbrbDate(res.date || null);
         setNbrbUpdatedAt(res.updatedAt || null);
       }),
       fetchBankRates().then((res) => {
@@ -160,19 +168,73 @@ export function App() {
   const tabs: { id: MainTab; label: string; icon: React.ReactNode }[] = [
     { id: 'home', label: 'Главная', icon: <TabHomeIcon size={21} /> },
     { id: 'banks', label: 'Обменники', icon: <TabBanksIcon size={21} /> },
-    { id: 'crypto', label: 'Криптовалюта', icon: <TabCryptoIcon size={21} /> },
+    { id: 'crypto', label: 'Крипта', icon: <TabCryptoIcon size={21} /> },
     { id: 'converter', label: 'Конвертер', icon: <TabConverterIcon size={21} /> },
-    { id: 'more', label: 'Другое', icon: <TabMoreIcon size={21} /> },
+    { id: 'more', label: 'Ещё', icon: <TabMoreIcon size={21} /> },
   ];
+
+  const isDarkTheme =
+    settings.themeMode === 'dark' ||
+    (settings.themeMode === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   return (
     <div className="app-shell">
-      <div className="ambient-canvas" aria-hidden="true">
-        <div className="ambient-orb orb-gold" />
-        <div className="ambient-orb orb-blue" />
-        <div className="ambient-orb orb-emerald" />
-      </div>
+      {/* Desktop Responsive Sidebar Navigation (>= 860px) */}
+      <aside className="desktop-sidebar" aria-label="Навигация">
+        <div className="sidebar-brand">
+          <img src="./icons/icon.svg?v=2" alt="byRate" className="sidebar-logo" />
+          <div className="sidebar-brand-text">
+            <span className="sidebar-brand-name">byRate</span>
+            <span className="sidebar-brand-sub">Беларусь · НБРБ</span>
+          </div>
+        </div>
 
+        <nav className="sidebar-nav">
+          <div
+            className="sidebar-active-pill"
+            aria-hidden="true"
+            style={{ transform: `translate3d(0, ${activeIdx * 48}px, 0)` }}
+          />
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                className={`sidebar-nav-item ${isActive ? 'is-active' : ''}`}
+                onClick={() => switchTab(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <span className="sidebar-nav-icon">{tab.icon}</span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-footer">
+          {nbrbDate && (
+            <div className="sidebar-date-chip">
+              <span className="status-dot" />
+              <span>НБРБ на {formatShortDate(nbrbDate)}</span>
+            </div>
+          )}
+          <button
+            type="button"
+            className="sidebar-theme-btn"
+            onClick={() => {
+              triggerHaptic('selection');
+              updateSettings({ themeMode: isDarkTheme ? 'light' : 'dark' });
+            }}
+          >
+            <span>{isDarkTheme ? 'Светлая тема' : 'Тёмная тема'}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Responsive Workspace */}
       <main className="app-main">
         <div key={activeTab} className={`screen-transition dir-${tabDir}`}>
           {activeTab === 'home' && (
@@ -230,10 +292,11 @@ export function App() {
         </div>
       </main>
 
+      {/* Mobile Edge-to-Edge Docked Zenmoney Bottom Tab Bar (< 860px) */}
       <nav className="tabbar-dock" aria-label="Навигация">
-        <div className="tabbar-glass">
+        <div className="tabbar-bar">
           <div
-            className="tabbar-lens"
+            className="tabbar-indicator"
             aria-hidden="true"
             style={{
               transform: `translate3d(${activeIdx * 100}%, 0, 0)`,

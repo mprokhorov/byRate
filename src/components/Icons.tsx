@@ -88,17 +88,15 @@ export function BankLogo({
   const src = BANK_LOGO_MAP[id];
   if (src) {
     return (
-      <span className="icon-halo sm">
-        <img
-          src={src}
-          alt={name}
-          width={size}
-          height={size}
-          decoding="async"
-          style={{ width: size, height: size }}
-          className="bank-logo-img"
-        />
-      </span>
+      <img
+        src={src}
+        alt={name}
+        width={size}
+        height={size}
+        decoding="async"
+        style={{ width: size, height: size }}
+        className="bank-logo-img"
+      />
     );
   }
 
