@@ -97,12 +97,18 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.usdBuy, 3)}
-                  <BynSymbol />
+                  <small>сдать</small>
+                  <span className="best-pair-val">
+                    {formatNum(best.usdBuy, 3)}
+                    <BynSymbol />
+                  </span>
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.usdSell, 3)}
-                  <BynSymbol />
+                  <small>купить</small>
+                  <span className="best-pair-val">
+                    {formatNum(best.usdSell, 3)}
+                    <BynSymbol />
+                  </span>
                 </span>
               </div>
             </div>
@@ -113,12 +119,18 @@ export function ExchangersScreen({ banks, loading }: ExchangersScreenProps) {
               </div>
               <div className="best-summary-vals tabular-nums">
                 <span className="best-pair">
-                  <small>сдать</small> {formatNum(best.eurBuy, 3)}
-                  <BynSymbol />
+                  <small>сдать</small>
+                  <span className="best-pair-val">
+                    {formatNum(best.eurBuy, 3)}
+                    <BynSymbol />
+                  </span>
                 </span>
                 <span className="best-pair">
-                  <small>купить</small> {formatNum(best.eurSell, 3)}
-                  <BynSymbol />
+                  <small>купить</small>
+                  <span className="best-pair-val">
+                    {formatNum(best.eurSell, 3)}
+                    <BynSymbol />
+                  </span>
                 </span>
               </div>
             </div>

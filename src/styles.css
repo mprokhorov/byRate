@@ -977,12 +977,14 @@ button {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .zen-delta {
   font-size: 13px;
   font-weight: 600;
   margin-top: 3px;
+  white-space: nowrap;
 }
 
 .zen-delta.delta-up {
@@ -1121,6 +1123,12 @@ button {
   margin-bottom: 1px;
 }
 
+.best-pair-val {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
 .bank-card {
   padding: 15px 16px;
 }
@@ -1171,6 +1179,7 @@ button {
 .bank-val {
   font-size: 16px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .bank-val.right {
@@ -1402,6 +1411,11 @@ button {
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.animated-num {
+  white-space: nowrap;
 }
 
 .chart-canvas-wrap {
@@ -1479,6 +1493,7 @@ button {
 .stat-val {
   font-size: 18px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* ==================== Settings ==================== */

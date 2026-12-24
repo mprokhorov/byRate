@@ -56,9 +56,9 @@ export function AnimatedNumber({
   }, [value, duration]);
 
   return (
-    <span className={`tabular-nums ${className}`.trim()}>
+    <span className={`tabular-nums animated-num ${className}`.trim()}>
       {formatNum(display, decimals, minDecimals)}
-      {typeof suffix === 'string' ? (suffix ? ` ${suffix}` : '') : suffix}
+      {typeof suffix === 'string' ? (suffix ? `\u00A0${suffix}` : '') : suffix}
     </span>
   );
 }

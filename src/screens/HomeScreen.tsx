@@ -204,7 +204,8 @@ export function HomeScreen({
                     </div>
                     <div className="rate-card-right">
                       <span className="rate-value tabular-nums">
-                        {formatNum(coin.price, dec)} $
+                        {formatNum(coin.price, dec)}
+                        {'\u00A0'}$
                       </span>
                       <span className={`zen-delta tabular-nums ${deltaClass}`}>
                         {formatDelta(coin.change24h, '$', dec)}

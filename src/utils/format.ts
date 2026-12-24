@@ -119,7 +119,7 @@ export function formatNum(value: number, maxDecimals = 4, minDecimals = 0): stri
 }
 
 export function formatDelta(value: number, suffix = '', maxDecimals = 4): string {
-  const tail = suffix ? ` ${suffix}` : '';
+  const tail = suffix ? `\u00A0${suffix}` : '';
   if (!Number.isFinite(value) || Math.abs(value) < 1e-6) {
     return `0${tail}`;
   }
